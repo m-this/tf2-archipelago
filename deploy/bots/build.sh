@@ -82,8 +82,12 @@ fetch() {
 # the signal that upstream moved and the fix needs rebasing or dropping.
 #
 # Already applied is not that failure. The checkouts survive between runs, here
-# and in CI's cache, so a second run finds its own work: --reverse --check asks
-# whether this exact patch is already in the tree and moves on if it is.
+# and in CI's cache, so a second run finds its own work. The series is the unit,
+# not the patch: asking each patch whether it reverses breaks as soon as a later
+# patch edits the same lines, because the earlier one no longer reverses on top
+# of it (cbasenpc 0005 under 0007 and 0008, on every CI cache hit). A stamp in
+# the clone's .git names the series the tree holds, and goes with the clone when
+# fetch replaces it. Any other series starts again from the pinned commit.
 #
 # Every tree this patches is a clone with a .git of its own, and that is load
 # bearing: git apply resolves the patch's paths from the repository root rather
@@ -93,12 +97,16 @@ fetch() {
 # applied here.
 apply_patches() {
 	dir="$src/$1"
+	[ -d "$patches/$1" ] || return 0
+	stamp="$(git -C "$dir" rev-parse --absolute-git-dir)/tf2ap-patch-series"
+	series=$(cat "$patches/$1"/*.patch | sha256sum | cut -d ' ' -f 1)
+	[ "$(cat "$stamp" 2>/dev/null)" = "$series" ] && return 0
+	git -C "$dir" checkout --quiet -- .
 	for patch in "$patches/$1"/*.patch; do
-		[ -e "$patch" ] || return 0
-		git -C "$dir" apply --reverse --check "$patch" 2>/dev/null && continue
 		echo "applying $(basename "$patch")"
 		git -C "$dir" apply --whitespace=nowarn "$patch"
 	done
+	printf '%s\n' "$series" >"$stamp"
 }
 
 # --- Sources for the plugins ---
