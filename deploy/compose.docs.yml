@@ -11,6 +11,7 @@ services:
       dockerfile: deploy/Dockerfile.docs
       args:
         HONKIT_VERSION: ${HONKIT_VERSION:?set it in deploy/env/versions.env}
+        DOCS_NODE_VERSION: ${DOCS_NODE_VERSION:?set it in deploy/env/versions.env}
     restart: unless-stopped
     ports:
       # Loopback. The book is read from the host, or through the tunnel over the
