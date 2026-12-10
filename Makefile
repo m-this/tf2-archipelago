@@ -712,6 +712,7 @@ integration:
 # should fail here rather than at the domain.
 docs-build:
 	docker build --build-arg HONKIT_VERSION=$(HONKIT_VERSION) \
+		--build-arg DOCS_NODE_VERSION=$(DOCS_NODE_VERSION) \
 		-f deploy/Dockerfile.docs -t tf2-archipelago-docs .
 
 # Rebuilt on every run: honkit reads the whole of docs/ and the build takes

@@ -5,7 +5,7 @@
 # file nobody sees, so our additions are staged in /opt and the entrypoint
 # installs them once SourceMod exists.
 
-FROM debian:13.7-slim AS build
+FROM debian:13.8-slim AS build
 
 RUN apt-get update \
 	&& apt-get install --yes --no-install-recommends curl ca-certificates unzip \
@@ -35,7 +35,7 @@ RUN ./build.sh
 # The tree is listed rather than taken whole because the launcher's embedded
 # assets are .dockerignored: a COPY of everything would not compile. A test in
 # deploy keeps this list and what the two commands import in step.
-FROM golang:1.27.4 AS tools
+FROM golang:1.27.5 AS tools
 
 WORKDIR /repo
 COPY go.mod go.sum ./
@@ -75,7 +75,7 @@ RUN CGO_ENABLED=0 go build -trimpath -o /rcon ./launcher/cmd/rcon \
 # pins arrive through a stage of their own that keeps only the extension lines
 # of versions.env: COPY --from is keyed on the content it copies, so bumping
 # any other pin leaves the build below cached.
-FROM debian:13.7-slim AS extension-pins
+FROM debian:13.8-slim AS extension-pins
 
 COPY deploy/env/versions.env /versions.env
 RUN grep -E '^(HL2SDK|SOURCEMOD_SRC|METAMOD_SRC|AMBUILD|CBASENPC|ACTIONS|RIPEXT)_' \
@@ -113,7 +113,7 @@ RUN BOTS_OUT=/extensions sh deploy/bots/build-extensions.sh \
 # the native extensions on Bookworm, the same Debian release as the TF2 image
 # below: binaries built on the default Go image require a newer glibc and
 # SourceMod cannot load them in the server.
-FROM golang:1.27.4-bookworm AS bots
+FROM golang:1.27.5-bookworm AS bots
 
 RUN apt-get update \
 	&& apt-get install --yes --no-install-recommends git curl ca-certificates unzip python3 python3-packaging g++ \

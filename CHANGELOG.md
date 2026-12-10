@@ -4,10 +4,13 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
-## v1.18.12
+## Unreleased
 
 ### Fixed
 
+- **Servers work on TF2 build 11326272.** Windows servers load SigMod
+  again on the new game update, so the community missions that need it
+  start at their first wave.
 - **A Linux server on Fedora or Bazzite no longer restarts forever at
   "Could not load: replay_srv.so".** The game server needs a curl library
   under a name only Debian and Arch ship. The launcher now points it at
