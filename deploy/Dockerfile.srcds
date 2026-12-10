@@ -5,7 +5,7 @@
 # file nobody sees, so our additions are staged in /opt and the entrypoint
 # installs them once SourceMod exists.
 
-FROM debian:13.7-slim AS build
+FROM debian:13.8-slim AS build
 
 RUN apt-get update \
 	&& apt-get install --yes --no-install-recommends curl ca-certificates unzip \
@@ -75,7 +75,7 @@ RUN CGO_ENABLED=0 go build -trimpath -o /rcon ./launcher/cmd/rcon \
 # pins arrive through a stage of their own that keeps only the extension lines
 # of versions.env: COPY --from is keyed on the content it copies, so bumping
 # any other pin leaves the build below cached.
-FROM debian:13.7-slim AS extension-pins
+FROM debian:13.8-slim AS extension-pins
 
 COPY deploy/env/versions.env /versions.env
 RUN grep -E '^(HL2SDK|SOURCEMOD_SRC|METAMOD_SRC|AMBUILD|CBASENPC|ACTIONS|RIPEXT)_' \
