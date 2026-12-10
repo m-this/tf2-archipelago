@@ -1,7 +1,16 @@
 diff --git a/gamedata/cbasenpc.txt b/gamedata/cbasenpc.txt
-index 745f1ce..b797709 100644
+index 745f1ce..f73aa71 100644
 --- a/gamedata/cbasenpc.txt
 +++ b/gamedata/cbasenpc.txt
+@@ -15,7 +15,7 @@
+ 			}
+ 			"TheNavAreas"
+ 			{
+-				"windows"	"687"
++				"windows"	"679"
+ 			}
+ 			// Locate CBaseEntity::PhysicsMarkEntitiesAsTouching, first dword is g_TouchTrace
+ 			"g_TouchTrace"
 @@ -188,14 +188,14 @@
  			"CTFGameRules::ApplyOnDamageModifyRules"
  			{
@@ -55,3 +64,18 @@ index 745f1ce..b797709 100644
  				"linux"			"@_ZN14CBaseAnimating16SetPoseParameterEP10CStudioHdrif"
  			}
  			"CBaseAnimating::GetPoseParameter"
+@@ -391,12 +391,12 @@
+ 				"windows"
+ 				{
+ 					"signature"	"__GetAnimationEvent__"
+-					"offset"	"131"
++					"offset"	"143"
+ 				}
+ 				"linux"
+ 				{
+ 					"signature"	"__GetAnimationEvent__"
+-					"offset"	"204"
++					"offset"	"223"
+ 				}
+ 			}
+ 		}
