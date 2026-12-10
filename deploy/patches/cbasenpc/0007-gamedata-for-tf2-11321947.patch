@@ -1,0 +1,57 @@
+diff --git a/gamedata/cbasenpc.txt b/gamedata/cbasenpc.txt
+index 745f1ce..b797709 100644
+--- a/gamedata/cbasenpc.txt
++++ b/gamedata/cbasenpc.txt
+@@ -188,14 +188,14 @@
+ 			"CTFGameRules::ApplyOnDamageModifyRules"
+ 			{
+ 				"library"		"server"
+-				"windows"		"\x55\x8B\xEC\x81\xEC\x8C\x00\x00\x00\x56\x57\x8B\x7D\x08\x89\x4D\xC0"
++				"windows"		"\x55\x8B\xEC\x81\xEC\x2A\x2A\x2A\x2A\x56\x57\x8B\x7D\x08\x89\x4D\x2A\xF3\x0F\x10\x47\x60\x0F\x2E\x05"
+ 				"linux"			"@_ZN12CTFGameRules24ApplyOnDamageModifyRulesER15CTakeDamageInfoP11CBaseEntityb"
+ 			}
+ 			// Find string "mult_dmgtaken"
+ 			"CTFGameRules::ApplyOnDamageAliveModifyRules"
+ 			{
+ 				"library"		"server"
+-				"windows"		"\x55\x8B\xEC\x81\xEC\xD4\x00\x00\x00\x53\x8B\x5D\x0C"
++				"windows"		"\x55\x8B\xEC\x81\xEC\x2A\x2A\x2A\x2A\x53\x8B\x5D\x0C\x89\x4D\x2A\x56\x57\x85\xDB\x74\x2A\x8B\x03\x8B\xCB\x8B\x80\x2A\x2A\x2A\x2A\xFF\xD0"
+ 				"linux"			"@_ZN12CTFGameRules29ApplyOnDamageAliveModifyRulesERK15CTakeDamageInfoP11CBaseEntityRNS_20DamageModifyExtras_tE"
+ 			}
+ 			// Find string "Invalid navigation file.\n"
+@@ -210,7 +210,7 @@
+ 			"CNavMesh::GetGroundHeight"
+ 			{
+ 				"library"		"server"
+-				"windows"		"\x53\x8B\xDC\x83\xEC\x08\x83\xE4\xF0\x83\xC4\x04\x55\x8B\x6B\x2A\x89\x6C\x24\x2A\x8B\xEC\x81\xEC\xCC\x00\x00\x00\x56"
++				"windows"		"\x53\x8B\xDC\x83\xEC\x2A\x83\xE4\x2A\x83\xC4\x2A\x55\x8B\x6B\x2A\x89\x6C\x24\x2A\x8B\xEC\x81\xEC\x2A\x2A\x2A\x2A\x56\x6A\x00\x6A\x00\x6A\x00\x8D\x4D\x2A\xE8"
+ 				"linux"			"@_ZNK8CNavMesh15GetGroundHeightERK6VectorPfPS0_"
+ 			}
+ 			// Find data xref of string "weapon_*", should be taken to ppszIgnoredClasses static char* array in CTraceFilterValidForDecal::ShouldHitEntity
+@@ -226,7 +226,7 @@
+ 			"__GetAnimationEvent__"
+ 			{
+ 				"library"		"server"
+-				"windows"		"\x55\x8B\xEC\x53\x56\x8B\x75\x08\x57\x85\xF6\x0F\x84\x2A\x2A\x2A\x2A\x8B\xCE"
++				"windows"		"\x55\x8B\xEC\x51\xF3\x0F\x10\x45\x18\x53\x56\x8B\x75\x08\xF3\x0F\x11\x45\xFC\x57\x85\xF6\x0F\x84\x2A\x2A\x2A\x2A"
+ 				"linux"			"@_Z17GetAnimationEventP10CStudioHdriP11animevent_tffi"
+ 			}
+ 			// Search for string "%s: unknown scripted sequence \"%s\"\n" to find CAI_ScriptedSequence::StartSequence
+@@ -316,7 +316,7 @@
+ 			"CBaseEntity::TakeDamage"
+ 			{
+ 				"library"		"server"
+-				"windows"		"\x55\x8B\xEC\x81\xEC\x98\x00\x00\x00\x53\x56\x57\x8B\xF9\x8B\x0D\x2A\x2A\x2A\x2A"
++				"windows"		"\x55\x8B\xEC\x81\xEC\x2A\x2A\x2A\x2A\x53\x56\x8B\x75\x08\x57\x8B\xF9\x8B\x0D\x2A\x2A\x2A\x2A\x85\xC9"
+ 				"linux"			"@_ZN11CBaseEntity10TakeDamageERK15CTakeDamageInfo"
+ 			}
+ 			// "g_EntityListPool"
+@@ -332,7 +332,7 @@
+ 			"CBaseAnimating::SetPoseParameter"
+ 			{
+ 				"library"		"server"
+-				"windows"		"\x55\x8B\xEC\x51\x8B\x45\x2A\xD9\x45"
++				"windows"		"\x55\x8B\xEC\x51\x8B\x45\x08\x57\x8B\xF9\x85\xC0\x74\x2A\x56\x8B\x75\x0C\x85\xF6\x78\x2A\xD9\x45\x10"
+ 				"linux"			"@_ZN14CBaseAnimating16SetPoseParameterEP10CStudioHdrif"
+ 			}
+ 			"CBaseAnimating::GetPoseParameter"
