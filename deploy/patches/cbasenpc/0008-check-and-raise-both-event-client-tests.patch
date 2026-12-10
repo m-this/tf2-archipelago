@@ -1,0 +1,74 @@
+diff --git a/extension/sourcesdk/baseanimating.cpp b/extension/sourcesdk/baseanimating.cpp
+index b20e0aa..039f858 100644
+--- a/extension/sourcesdk/baseanimating.cpp
++++ b/extension/sourcesdk/baseanimating.cpp
+@@ -72,14 +72,34 @@ bool CBaseAnimating::Init(SourceMod::IGameConfig* config, char* error, size_t ma
+ 		snprintf(error, maxlength, "Failed to retrieve GetAnimationEvent address!");
+ 		return false;
+ 	}
++	RaiseEventClientLimit("GetAnimationEvent", aVal);
+ 
+-	uint8_t* aGetAnimationEvent = reinterpret_cast<uint8_t*>(aVal);
+-	SourceHook::SetMemAccess(aGetAnimationEvent, sizeof(uint32_t), SH_MEM_READ | SH_MEM_WRITE | SH_MEM_EXEC);
+-	*(uint32_t*)(aGetAnimationEvent) = 9999;
++	// GCC keeps a second copy of the EVENT_CLIENT test in server_srv.so's GetAnimationEvent.
++	void* aVal2 = nullptr;
++	if (config->GetAddress("GetAnimationEvent2", &aVal2))
++	{
++		RaiseEventClientLimit("GetAnimationEvent2", aVal2);
++	}
+ 
+ 	return true;
+ }
+ 
++// The address is the immediate of GetAnimationEvent's EVENT_CLIENT (5000) test, which
++// the compiler writes as 5000 or 4999. Anything else means the gamedata offset no
++// longer lands on it, and writing there would corrupt an instruction.
++void CBaseAnimating::RaiseEventClientLimit(const char* name, void* address)
++{
++	uint32_t* limit = reinterpret_cast<uint32_t*>(address);
++	if (limit == nullptr || (*limit != 5000 && *limit != 4999))
++	{
++		g_pSM->LogError(myself, "%s does not point at the EVENT_CLIENT test (reads %u), server events from 5000 stay filtered.",
++			name, limit == nullptr ? 0u : *limit);
++		return;
++	}
++	SourceHook::SetMemAccess(limit, sizeof(uint32_t), SH_MEM_READ | SH_MEM_WRITE | SH_MEM_EXEC);
++	*limit = 9999;
++}
++
+ void CBaseAnimating::StudioFrameAdvance(void)
+ {
+ 	vStudioFrameAdvance(this);
+diff --git a/extension/sourcesdk/baseanimating.h b/extension/sourcesdk/baseanimating.h
+index 3b327bc..ea810fd 100644
+--- a/extension/sourcesdk/baseanimating.h
++++ b/extension/sourcesdk/baseanimating.h
+@@ -11,6 +11,7 @@ class CBaseAnimating : public CBaseEntity
+ {
+ public:
+ 	static bool Init(SourceMod::IGameConfig* config, char* error, size_t maxlength);
++	static void RaiseEventClientLimit(const char* name, void* address);
+ 
+ 	float GetModelScale() const;
+ 
+diff --git a/gamedata/cbasenpc.txt b/gamedata/cbasenpc.txt
+index f73aa71..0441061 100644
+--- a/gamedata/cbasenpc.txt
++++ b/gamedata/cbasenpc.txt
+@@ -399,6 +399,15 @@
+ 					"offset"	"223"
+ 				}
+ 			}
++			// Linux only: GCC keeps a second copy of the EVENT_CLIENT test, on the flStart <= flEnd path
++			"GetAnimationEvent2"
++			{
++				"linux"
++				{
++					"signature"	"__GetAnimationEvent__"
++					"offset"	"388"
++				}
++			}
+ 		}
+ 	}
+ }
