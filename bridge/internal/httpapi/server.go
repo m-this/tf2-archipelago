@@ -570,7 +570,7 @@ func (s *Server) getMissions(w http.ResponseWriter, r *http.Request) {
 		s.store.Unlocks().Of(gamedata.ItemMissionTicket),
 		s.store.Checks(),
 		s.store.Played(),
-		health.MissionTicketImportance == "useful",
+		health.MissionTicketImportance.OpensEveryMission(),
 		s.store.Reached(),
 		health.MissionModifiers,
 	)

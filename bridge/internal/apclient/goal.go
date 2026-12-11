@@ -33,7 +33,7 @@ func (s SlotData) validate() error {
 	if len(s.Missions) == 0 {
 		return fmt.Errorf("seed has no missions")
 	}
-	if s.MissionTicketImportance != "" && s.MissionTicketImportance != "useful" && s.MissionTicketImportance != "progression" {
+	if !s.MissionTicketImportance.known() {
 		return fmt.Errorf("unknown mission ticket importance %q", s.MissionTicketImportance)
 	}
 	for _, popFile := range s.Missions {

@@ -117,7 +117,7 @@ type Health struct {
 	// option. The server then finds the first unlocked mission on its own,
 	// which is what it always did.
 	StartMission            string                       `json:"start_mission,omitempty"`
-	MissionTicketImportance string                       `json:"mission_ticket_importance,omitempty"`
+	MissionTicketImportance TicketImportance             `json:"mission_ticket_importance,omitempty"`
 	MissionModifiers        map[string][]MissionModifier `json:"mission_modifiers,omitempty"`
 
 	// VictoryCaches is the seed holding extra checks on every clear, which

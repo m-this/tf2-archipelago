@@ -194,7 +194,7 @@ type SlotData struct {
 	GoalMission             string                       `json:"goal_mission"`
 	MissionsanityTarget     int                          `json:"missionsanity_target"`
 	DeathLink               bool                         `json:"death_link"`
-	MissionTicketImportance string                       `json:"mission_ticket_importance"`
+	MissionTicketImportance TicketImportance             `json:"mission_ticket_importance"`
 	MissionModifiers        map[string][]MissionModifier `json:"mission_modifiers"`
 	VictoryCaches           bool                         `json:"victory_caches"`
 	MilestoneChecks         bool                         `json:"milestone_checks"`

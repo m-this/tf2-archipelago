@@ -4,6 +4,14 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Fixed
+
+- **A seed with `mission_ticket_importance: disabled` connects again.** The
+  bridge refused it as an unknown setting. It now reads it like the apworld
+  does: every mission of the run is open from the start.
+
 ## v1.18.13
 
 ### Fixed
