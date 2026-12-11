@@ -45,3 +45,56 @@ func TestASeedFromBeforeTheNewTrapsStillRuns(t *testing.T) {
 		t.Fatalf("a format 7 room was rejected: %v", err)
 	}
 }
+
+// The apworld's RewardImportance has three choices and sends the key of the one
+// picked. A player on v1.18.13 could not connect with disabled tickets.
+func TestEveryTicketImportanceTheApworldSendsIsRead(t *testing.T) {
+	tests := []struct {
+		importance string
+		accepted   bool
+	}{
+		{importance: "", accepted: true},
+		{importance: "progression", accepted: true},
+		{importance: "useful", accepted: true},
+		{importance: "disabled", accepted: true},
+		{importance: "Disabled", accepted: false},
+		{importance: "filler", accepted: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.importance, func(t *testing.T) {
+			seed := SlotData{
+				FormatVersion:           gamedata.FormatVersion,
+				Missions:                []string{"mvm_decoy"},
+				Goal:                    "missionsanity",
+				MissionsanityTarget:     1,
+				MissionTicketImportance: TicketImportance(tt.importance),
+			}
+			err := seed.validate()
+			if tt.accepted && err != nil {
+				t.Fatalf("refused: %v", err)
+			}
+			if !tt.accepted && err == nil {
+				t.Fatal("accepted an importance the apworld never sends")
+			}
+		})
+	}
+}
+
+func TestOnlyProgressionTicketsKeepMissionsLocked(t *testing.T) {
+	tests := []struct {
+		importance TicketImportance
+		open       bool
+	}{
+		{importance: "", open: false},
+		{importance: TicketsProgression, open: false},
+		{importance: TicketsUseful, open: true},
+		{importance: TicketsDisabled, open: true},
+	}
+	for _, tt := range tests {
+		t.Run(string(tt.importance), func(t *testing.T) {
+			if got := tt.importance.OpensEveryMission(); got != tt.open {
+				t.Fatalf("OpensEveryMission() = %v, want %v", got, tt.open)
+			}
+		})
+	}
+}
