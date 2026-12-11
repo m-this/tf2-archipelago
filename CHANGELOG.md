@@ -8,6 +8,9 @@ in the release notes, so this file is the only place to write it.
 
 ### Fixed
 
+- **Servers work on TF2 build 11331831.** Windows servers load SigMod
+  again on the new game update, so the community missions that need it
+  start at their first wave.
 - **Defender bots on a Windows server no longer raise "Entity -1 is invalid"
   after a spy is kicked.** The spy check dropped its target on the kick but
   kept looking at it.

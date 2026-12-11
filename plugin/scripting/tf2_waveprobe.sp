@@ -84,6 +84,7 @@ int g_BotUserId[MAXPLAYERS + 1];
 bool g_BotKillPending[MAXPLAYERS + 1];
 float g_BotDeadline[MAXPLAYERS + 1];
 int g_BotHits[MAXPLAYERS + 1];
+float g_BotUberAt[MAXPLAYERS + 1];
 int g_TankRef[PROBE_MAX_TANKS];
 float g_NpcDeadline[2049];
 int g_TankIndex[PROBE_MAX_TANKS];
@@ -860,6 +861,7 @@ static void RegisterEnemyBot(int bot)
     g_BotUserId[bot] = userid;
     g_BotDeadline[bot] = GetGameTime() + KillDelay();
     g_BotHits[bot] = 0;
+    g_BotUberAt[bot] = 0.0;
     g_BotSpawns++;
     g_BotKillPending[bot] = false;
     CreateTimer(0.1, Timer_MarkScriptedBot, userid, TIMER_FLAG_NO_MAPCHANGE);
@@ -956,6 +958,37 @@ static void WearDown(int bot, float now)
     SetEntityHealth(bot, next < 1 ? 1 : next);
     g_BotHits[bot]++;
     g_BotDeadline[bot] = now + 0.5;
+}
+
+// A popfile ubers a boss for a scripted phase and lifts it once the players
+// have played that phase. Waters of a robot regime's Major Shocks takes an
+// uber below 60000 health, enables his EMP spawn points three seconds later,
+// and loses the uber when those EMPs die; his death disables every spawn
+// point. Worn down through the uber, he died more than three seconds into the
+// phase whenever the defenders had pushed him there first, and the wave
+// waited for the rest of its EMPs on disabled spawn points until the probe's
+// time limit. So the probe waits an uber out, as players must, but for
+// PROBE_UBER_WAIT game seconds at most: some never lifts. The uber a robot
+// gets in its spawn room is not one of these.
+#define PROBE_UBER_WAIT 180.0
+
+static bool WaitsOutUber(int bot, float now)
+{
+    if (g_BotUberAt[bot] < 0.0) return false;
+    if (!TF2_IsPlayerInCondition(bot, TFCond_Ubercharged)
+        && !TF2_IsPlayerInCondition(bot, TFCond_UberchargedCanteen))
+    {
+        return false;
+    }
+    if (g_BotUberAt[bot] == 0.0)
+    {
+        g_BotUberAt[bot] = now;
+        LogMessage("WAVEPROBE waits out the uber on %N", bot);
+    }
+    if (now - g_BotUberAt[bot] < PROBE_UBER_WAIT) return true;
+    g_BotUberAt[bot] = -1.0;
+    LogMessage("WAVEPROBE wears %N down through an uber that outlasted %.0f seconds", bot, PROBE_UBER_WAIT);
+    return false;
 }
 
 static bool IsScriptedTimerBot(int bot)
@@ -1193,7 +1226,7 @@ public Action Timer_Probe(Handle timer)
             continue;
         }
         RegisterEnemyBot(bot);
-        if (!IsScriptedTimerBot(bot) && now >= g_BotDeadline[bot])
+        if (!IsScriptedTimerBot(bot) && now >= g_BotDeadline[bot] && !WaitsOutUber(bot, now))
         {
             if (!g_BotKillPending[bot])
             {
