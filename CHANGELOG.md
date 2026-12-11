@@ -4,6 +4,14 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Fixed
+
+- **Defender bots on a Windows server no longer raise "Entity -1 is invalid"
+  after a spy is kicked.** The spy check dropped its target on the kick but
+  kept looking at it.
+
 ## v1.18.12
 
 ### Fixed
