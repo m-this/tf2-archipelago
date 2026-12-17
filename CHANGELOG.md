@@ -14,6 +14,14 @@ in the release notes, so this file is the only place to write it.
   holds it. Those checks counted toward the checks cleared, but nothing on the
   page showed them.
 
+### Fixed
+
+- **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
+  The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
+  Windows both failed to start, and the Archipelago plugin and the defender
+  bots failed with them: every setting the launcher sent was an unknown
+  command.
+
 ## v1.18.14
 
 ### Fixed
