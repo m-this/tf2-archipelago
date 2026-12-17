@@ -8,6 +8,11 @@ in the release notes, so this file is the only place to write it.
 
 ### Fixed
 
+- **A game server stopped from its console no longer reads as a crash.** When
+  Windows ends the server because its console got Ctrl+C or closed (exit
+  status `0xc000013a`), the launcher said CRASHED and blamed an unhandled
+  exception. It now says the server was stopped, and the debug bundle no
+  longer looks for a crash dump that was never written.
 - **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
   The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
   Windows both failed to start, and the Archipelago plugin and the defender
