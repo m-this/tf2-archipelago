@@ -4,6 +4,16 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Added
+
+- **The campaign tracker shows the milestone checks.** With milestone checks
+  on, a Milestones panel has a row for robots destroyed, giants killed and
+  tanks destroyed, with a box per threshold that turns green once the room
+  holds it. Those checks counted toward the checks cleared, but nothing on the
+  page showed them.
+
 ## v1.18.14
 
 ### Fixed

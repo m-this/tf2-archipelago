@@ -74,10 +74,11 @@ The page calls Archipelago's public room-status, static-tracker, slot-data,
 tracker-state, and datapackage endpoints. It does not connect to the TF2 server
 or the bridge and it never sends a room password.
 
-Mission metadata comes from `missions.json`. `weapon_classes.json` is generated
-from the same Go weapon catalogue used by the launcher and plugin, which keeps
-the class popup aligned with weapons each class can actually equip. Regenerate
-both catalogues after changing gamedata:
+Mission metadata comes from `missions.json`, and the milestones from
+`meta.json`. `weapon_classes.json` is generated from the same Go weapon
+catalogue used by the launcher and plugin, which keeps the class popup aligned
+with weapons each class can actually equip. Regenerate the catalogues after
+changing gamedata:
 
 ```sh
 go generate ./gamedata

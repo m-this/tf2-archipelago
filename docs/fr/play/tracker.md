@@ -37,6 +37,9 @@ une room. La page rafraîchit une partie en cours une fois par minute.
 - **The roster** : les neuf classes. Un portrait allumé est une classe
   débloquée, un portrait éteint est encore verrouillé.
 - **Loadout & equipment** : les objets du serveur entier, comme le grappin.
+- **Milestones** : avec les checks de jalon, une ligne par compteur (robots
+  détruits, géants tués, tanks détruits) et une case par seuil. Une case verte
+  est un jalon que la room a enregistré.
 - **Everything received** : chaque objet que la partie a, avec un compte pour
   ceux qui s'empilent. Il inclut l'inventaire de départ.
 

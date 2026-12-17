@@ -260,6 +260,28 @@
             </div>
           </app-panel>
 
+          @if (milestones().length) {
+            <app-panel heading="Milestones">
+              <span panelAside class="section-aside">
+                {{ milestoneCount().done }} / {{ milestoneCount().total }}
+              </span>
+              <div class="milestone-list">
+                @for (track of milestones(); track track.kind) {
+                  <div class="milestone-track">
+                    <small>{{ track.label }}</small>
+                    <div class="milestone-steps">
+                      @for (step of track.steps; track step.id) {
+                        <span class="objective" [class.checked]="step.checked" [title]="step.name">
+                          {{ step.threshold }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </app-panel>
+          }
+
           <app-panel heading="Everything received">
             <span panelAside class="section-aside">
               {{ run.unlocks.length }} {{ run.unlocks.length === 1 ? 'kind' : 'kinds' }}

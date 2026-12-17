@@ -38,6 +38,9 @@ room. The page refreshes a live run once a minute. **Refresh** does it now.
   dim one is still locked.
 - **Loadout and equipment**: the server-wide items, such as the Grappling
   Hook.
+- **Milestones**: with milestone checks on, one row per count (robots
+  destroyed, giants killed, tanks destroyed) and one box per threshold. A
+  green box is a milestone the room holds.
 - **Everything received**: every item the run holds, with a count for the
   ones that stack. It includes the starting inventory.
 

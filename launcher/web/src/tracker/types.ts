@@ -33,6 +33,14 @@ export interface Weapon {
   readonly aliases?: readonly string[];
 }
 
+/** A check the whole run earns, at a threshold of robots, giants or tanks. */
+export interface Milestone {
+  readonly id: number;
+  readonly name: string;
+  readonly kind: string;
+  readonly threshold: number;
+}
+
 export interface Player {
   readonly player: number;
   readonly game: string;
@@ -51,6 +59,7 @@ export interface SlotData {
   readonly victory_caches?: boolean;
   readonly giantsanity?: boolean;
   readonly tanksanity?: boolean;
+  readonly milestone_checks?: boolean;
   readonly starting_items?: readonly (number | string)[];
   readonly tracker?: {
     readonly starting_items?: readonly (number | string)[];
@@ -90,6 +99,7 @@ export interface TrackerSource {
   readonly catalog: readonly Mission[];
   readonly buffWeapons: ReadonlyMap<string, Weapon>;
   readonly classLoadouts: ReadonlyMap<string, readonly string[]>;
+  readonly milestones?: readonly Milestone[];
   readonly itemNames: ReadonlyMap<number, string>;
   readonly slots: readonly SlotRow[];
   readonly totals: readonly TotalRow[];
