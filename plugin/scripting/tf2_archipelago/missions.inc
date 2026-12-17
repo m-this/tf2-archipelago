@@ -766,6 +766,31 @@ int g_ResumeSettleTicks;
 #define ResumeSettleTick 1.0
 #define ResumeSettleTicksMax 30
 
+/* A restore with nobody on the server to restore it for.
+ *
+ * Every server starts empty: the launcher starts it and the players join
+ * after. tf_mvm_min_players_to_start is 1, and with no player on RED a wave
+ * jump does nothing. The game stays on wave 0, the watch above gives up thirty
+ * seconds later, and the player who joins a minute after that starts at wave
+ * 1: "im in the first wave again" (apw-4q1). On one Windows server the restore
+ * to wave 4 failed twice with the server empty, the second time with the
+ * server kept awake, and the same jump landed within a second once a player
+ * was on RED.
+ *
+ * So the restore waits for a player, and then five seconds more. On that
+ * server the first player onto RED made the game reset the mission once,
+ * logged a second later as a lost wave with no wave running. Whether a jump
+ * made inside that second survives the reset is untested, and the wait keeps
+ * the jump out of it. waveprobe never meets any of this: it sets
+ * tf_mvm_min_players_to_start 0 on servers nobody joins.
+ */
+char g_ResumeParkedPopFile[64];
+int g_ResumeParkedCleared;
+int g_ResumeParkedHeld;
+int g_ResumeParkGeneration;
+#define ResumeParkTick 1.0
+#define ResumeParkHeldTicks 5
+
 // How long to keep waiting for the mission to come up before giving the
 // restore up. A changelevel plus the popfile behind it is a few seconds; past
 // two minutes something else went wrong and the team is better left alone.
@@ -925,6 +950,13 @@ static void Missions_Resume(Mission mission, int cleared)
             mission.popFile, playing, target);
         return;
     }
+    if (!Missions_PlayerOnRed())
+    {
+        // Nobody to play it yet, and a jump now would be dropped: see
+        // g_ResumeParkedPopFile.
+        Missions_ParkResume(mission, cleared, target);
+        return;
+    }
     AP_Debug("Putting %s back to wave %d of %d, from a record of %d cleared.",
         mission.popFile, target, mission.waves, cleared);
     Missions_JumpToWave(target);
@@ -967,6 +999,75 @@ static Action Timer_ResumeSettled(Handle timer)
 
     AP_Announce("Restored: wave %d, with the money for the waves before it.", g_ResumeTarget);
     g_ResumeTarget = 0;
+    return Plugin_Stop;
+}
+
+// A player, not a defender bot: the bots stay on RED after the last player
+// leaves.
+static bool Missions_PlayerOnRed()
+{
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (MvM_IsPlayer(client))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void Missions_ParkResume(Mission mission, int cleared, int target)
+{
+    AP_Debug("Nobody is on RED yet, so %s waits for a player before going back to wave %d.",
+        mission.popFile, target);
+    strcopy(g_ResumeParkedPopFile, sizeof(g_ResumeParkedPopFile), mission.popFile);
+    g_ResumeParkedCleared = cleared;
+    g_ResumeParkedHeld = 0;
+    // A newer park replaces this one rather than racing it: each timer carries
+    // the park it belongs to and stops once that is not the current one.
+    CreateTimer(ResumeParkTick, Timer_ResumeParked, ++g_ResumeParkGeneration, TIMER_REPEAT);
+}
+
+/* One look per second at a restore waiting for a player.
+ *
+ * It stops waiting only when the mission loaded is no longer the one the
+ * record names, because a mission loaded since is a newer choice than the
+ * record. Nobody joining is no reason to stop: that is how every server spends
+ * the time between its start and the first connection.
+ */
+static Action Timer_ResumeParked(Handle timer, any generation)
+{
+    if (generation != g_ResumeParkGeneration || g_ResumeParkedPopFile[0] == '\0')
+    {
+        return Plugin_Stop;
+    }
+    char current[64];
+    MvM_PopFile(current, sizeof(current));
+    if (g_PendingPopFile[0] != '\0' || !MvM_IsActive()
+        || !StrEqual(current, g_ResumeParkedPopFile, false))
+    {
+        AP_Debug("%s is no longer the mission loaded, so its restore stops waiting.",
+            g_ResumeParkedPopFile);
+        g_ResumeParkedPopFile[0] = '\0';
+        return Plugin_Stop;
+    }
+    if (!Missions_PlayerOnRed())
+    {
+        g_ResumeParkedHeld = 0;
+        return Plugin_Continue;
+    }
+    if (++g_ResumeParkedHeld < ResumeParkHeldTicks)
+    {
+        return Plugin_Continue;
+    }
+
+    Mission mission;
+    bool found = Missions_Find(g_ResumeParkedPopFile, mission);
+    g_ResumeParkedPopFile[0] = '\0';
+    if (found)
+    {
+        Missions_Resume(mission, g_ResumeParkedCleared);
+    }
     return Plugin_Stop;
 }
 

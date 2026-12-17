@@ -8,6 +8,10 @@ in the release notes, so this file is the only place to write it.
 
 ### Fixed
 
+- **A restored run starts at the wave the team had reached.** After a server
+  start the plugin jumped back to the saved wave while nobody was on the
+  server yet, which the game ignores, so the team came back at wave 1. It now
+  waits for the first player on RED, then five seconds more, and jumps then.
 - **A server with nobody on it stays awake.** `server.cfg` tried to turn
   hibernation off with a setting TF2 does not have: the console answered
   `Unknown command "sv_hibernate_when_empty"`, and an empty server went to
