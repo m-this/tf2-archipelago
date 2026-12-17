@@ -4,6 +4,16 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Fixed
+
+- **The campaign tracker says what to paste when it is given a game
+  address.** The address games connect to, such as `archipelago.gg:38281`,
+  answered "That does not look like an Archipelago ID". The tracker now says
+  that address names no room and asks for the room page link, and a room link
+  pasted without `https://` loads.
+
 ## v1.18.14
 
 ### Fixed
