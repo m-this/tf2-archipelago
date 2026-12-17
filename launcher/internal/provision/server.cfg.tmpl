@@ -63,7 +63,11 @@ sm_redbots_manager_bot_hat_effects {{.BotHatEffects}}
 // and the plugin's timers with it: the start mission waits for SigMod's first
 // ten seconds of game time, which never pass, and the map stays on its own
 // default at wave 0.
-sv_hibernate_when_empty 0
+//
+// TF2's convar for hibernation is tf_allow_server_hibernation. This line
+// used to set sv_hibernate_when_empty, which TF2 does not have: srcds
+// answered it with Unknown command, and the empty server went on hibernating.
+tf_allow_server_hibernation 0
 
 // The mission the run starts on, and whether the bots' purchases at the
 // upgrade station reach the chat.
