@@ -4,6 +4,15 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Fixed
+
+- **A restored run starts at the wave the team had reached.** After a server
+  start the plugin jumped back to the saved wave while nobody was on the
+  server yet, which the game ignores, so the team came back at wave 1. It now
+  waits for the first player on RED, then five seconds more, and jumps then.
+
 ## v1.18.14
 
 ### Fixed
