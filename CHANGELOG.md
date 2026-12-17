@@ -8,6 +8,12 @@ in the release notes, so this file is the only place to write it.
 
 ### Fixed
 
+- **A server with nobody on it stays awake.** `server.cfg` tried to turn
+  hibernation off with a setting TF2 does not have: the console answered
+  `Unknown command "sv_hibernate_when_empty"`, and an empty server went to
+  sleep anyway, with the plugin's timers stopped until somebody joined. It
+  now uses TF2's own setting, `tf_allow_server_hibernation`. A wave that is
+  still running when the last player leaves carries on without them.
 - **A game server stopped from its console no longer reads as a crash.** When
   Windows ends the server because its console got Ctrl+C or closed (exit
   status `0xc000013a`), the launcher said CRASHED and blamed an unhandled
