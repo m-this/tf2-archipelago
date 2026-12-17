@@ -109,6 +109,8 @@ func sessionProto(s session.Snapshot) *launcherv1.Session {
 			Checks: int32(s.Health.Checks), Items: int32(s.Health.Items),
 			DeathLink: s.Health.DeathLink, GoalSent: s.Health.GoalSent,
 			LastCheck: s.Health.LastCheck, LastError: s.Health.LastError,
+			Goal: s.Health.Goal, GoalMission: s.Health.GoalMission,
+			MissionsanityTarget: int32(s.Health.MissionsanityTarget),
 		},
 		Missions: missions,
 		Unlocks:  unlocks,

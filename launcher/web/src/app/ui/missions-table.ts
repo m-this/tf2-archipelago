@@ -22,6 +22,8 @@ export interface MissionRow {
   readonly waves: number;
   /** A word under the name: the loadout the mission wants, where it wants one. */
   readonly loadout: string;
+  /** A tag under the name for the mission that wins the run, where a row has one. */
+  readonly goal?: string;
   readonly modifiers: readonly {
     readonly key: string;
     readonly name: string;

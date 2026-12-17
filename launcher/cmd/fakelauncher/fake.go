@@ -243,6 +243,7 @@ func fakeSession(running bool) session.Snapshot {
 		Health: session.Health{
 			Connected: running, Slot: "Scout", Seed: "PROOF-OF-A-SEED",
 			Checks: 12, Items: 7, DeathLink: true,
+			Goal: "final_boss", GoalMission: "mvm_bigrock_advanced1",
 		},
 		// Real pop files, so gamedata answers with a real tier. A made-up one
 		// draws a blank column and proves nothing.

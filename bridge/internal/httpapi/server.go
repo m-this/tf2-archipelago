@@ -211,6 +211,10 @@ type healthResponse struct {
 	DeathLink    bool     `json:"death_link"`
 	LastError    string   `json:"last_error,omitempty"`
 
+	Goal                string `json:"goal,omitempty"`
+	GoalMission         string `json:"goal_mission,omitempty"`
+	MissionsanityTarget int    `json:"missionsanity_target,omitempty"`
+
 	Seed        string     `json:"seed"`
 	Checks      int        `json:"checks"`
 	Items       int        `json:"items"`
@@ -837,6 +841,10 @@ func (s *Server) getHealth(w http.ResponseWriter, r *http.Request) {
 		StartMission: session.StartMission,
 		DeathLink:    session.DeathLink,
 		LastError:    session.LastError,
+
+		Goal:                session.Goal,
+		GoalMission:         session.GoalMission,
+		MissionsanityTarget: session.MissionsanityTarget,
 
 		Seed:        run.Seed,
 		Checks:      run.Checks,

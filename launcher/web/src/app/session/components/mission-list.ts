@@ -37,6 +37,7 @@ export class MissionList {
   readonly rows = computed<MissionRow[]>(() => {
     const playing = this.store.mission();
     const running = this.running();
+    const boss = this.finalBoss();
     return this.store
       .missions()
       .map((mission) => ({ mission, ...describe(mission) }))
@@ -52,6 +53,7 @@ export class MissionList {
         source: mission.source,
         waves: mission.waves,
         loadout: mission.loadout,
+        goal: mission.popFile === boss ? 'Final boss' : '',
         modifiers: mission.modifiers,
         status: state,
         tone,
@@ -72,6 +74,40 @@ export class MissionList {
         // On the wave they got to, which is the one they came back for.
         waveStart: Math.min(mission.waveReached + 1, Math.max(mission.waves, 1)),
       }));
+  });
+
+  /** The final boss's pop file, or empty when the run is won some other way. */
+  private readonly finalBoss = computed(() => {
+    const health = this.store.health();
+    return health?.goal === 'final_boss' ? health.goalMission : '';
+  });
+
+  /* How the run is won, in one line.
+   *
+   * Players asked which mission was the goal, and nobody in the channel could
+   * say (apw-q2u). The seed's slot data names it and the bridge reads it. A
+   * missionsanity run counts the missions this server played, as the bridge's
+   * own goal check does, so a clear another world collected counts here as
+   * little as it counts there.
+   */
+  readonly goalLine = computed(() => {
+    const health = this.store.health();
+    if (health === undefined || health.goal === '') {
+      return '';
+    }
+    if (health.goalSent) {
+      return 'Goal reached, and the multiworld has been told.';
+    }
+    const missions = this.store.missions();
+    if (health.goal === 'final_boss') {
+      const boss = missions.find((mission) => mission.popFile === health.goalMission);
+      return `Goal: clear ${boss?.name ?? health.goalMission}, the final boss.`;
+    }
+    if (health.goal === 'missionsanity') {
+      const played = missions.filter((mission) => mission.played).length;
+      return `Goal: clear ${health.missionsanityTarget} missions in any order. ${played} so far.`;
+    }
+    return '';
   });
 
   /** What the multiworld has to do with this list, in one line. */

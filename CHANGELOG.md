@@ -4,6 +4,17 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Added
+
+- **The launcher says how the run is won.** A line under the Missions heading
+  names the final boss mission, which also carries a Final boss tag in the
+  table, or says how many missions missionsanity asks for and how many the
+  team has played. Players asked which mission was the goal and had nowhere
+  to look: the web tracker marked it, and it cannot read a large room's slot
+  data.
+
 ## v1.18.14
 
 ### Fixed
