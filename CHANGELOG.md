@@ -13,6 +13,10 @@ in the release notes, so this file is the only place to write it.
   Windows both failed to start, and the Archipelago plugin and the defender
   bots failed with them: every setting the launcher sent was an unknown
   command.
+- **Community missions with custom robot weapons work on TF2 build 11345174.**
+  The update made SigMod skip text attributes, a custom weapon model among
+  them, so on Windows a robot dropping a weapon like trespasser's Heavy Machine
+  Gun closed the server. SigMod reads them again on Windows and Linux.
 
 ## v1.18.14
 
