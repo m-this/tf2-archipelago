@@ -116,6 +116,19 @@ func TestTheCrashFlagFollowsTheCrash(t *testing.T) {
 	}
 }
 
+// A console stop writes no minidump, so it must not set the crash flag either,
+// in the wording launchers used to print for it or in the current one.
+func TestAConsoleStopSetsNoCrashFlag(t *testing.T) {
+	for _, line := range []string{
+		`15:45:01  launcher game server CRASHED: exit status 0xc000013a (an unhandled exception, so this is a crash and not a stop)`,
+		`15:45:01  launcher game server stopped: exit status 0xc000013a (ended by Ctrl+C or by its console closing, so this is a stop and not a crash)`,
+	} {
+		if readLog(t, line).sawCrash() {
+			t.Errorf("a console stop set the crash flag: %s", line)
+		}
+	}
+}
+
 /*
 Cowser's bundle: eighty-eight console lines, every tf2ap_ and sm_redbots_
 convar in server.cfg answering "Unknown command", and a summary that said
