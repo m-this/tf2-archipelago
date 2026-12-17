@@ -126,6 +126,11 @@ func FindApp(given string) (string, error) {
 	return "", ErrNotInstalled
 }
 
+// candidateDirs is where FindApp looks after the location it is given: the
+// platform's own install folders. It is a variable so that tests can keep the
+// search off the machine they run on, whose Archipelago install is real.
+var candidateDirs = systemDirs
+
 // SearchPath is every directory or AppImage FindApp looks in, in order. The settings
 // dialog prints it, because "not where the launcher looked" is only useful
 // with the list beside it.

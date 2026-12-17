@@ -42,6 +42,7 @@ func TestLinuxFindsAndRunsOfficialAppImageShape(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", "")
 	t.Setenv("XDG_DATA_HOME", data)
+	lookIn(t, systemDirs)
 	appImage := filepath.Join(home, "Applications", "Archipelago_0.6.7_linux-x86_64.AppImage")
 	fakeAppImage(t, appImage)
 
@@ -76,6 +77,7 @@ func TestLinuxFindsAnExtractedTarballInLocalOpt(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", "")
+	lookIn(t, systemDirs)
 	appDir := filepath.Join(home, ".local", "opt", "Archipelago")
 	if err := os.MkdirAll(appDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -93,6 +95,7 @@ func TestLinuxFindsGeneratorOnPath(t *testing.T) {
 	home, bin := t.TempDir(), t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", bin)
+	lookIn(t, systemDirs)
 	if err := os.WriteFile(filepath.Join(bin, "ArchipelagoGenerate"), []byte("generator"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -106,6 +109,7 @@ func TestLinuxIgnoresAnAppImageWithoutExecutePermission(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", "")
+	lookIn(t, systemDirs)
 	path := filepath.Join(home, "Downloads", "Archipelago_0.6.7_linux-x86_64.AppImage")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)

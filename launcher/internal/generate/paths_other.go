@@ -12,10 +12,10 @@ import (
 	"strings"
 )
 
-// candidateDirs lists a bounded set of places where the official Linux
+// systemDirs lists a bounded set of places where the official Linux
 // tarball or AppImage commonly ends up. It deliberately does not recursively
 // search the home directory: generation should never become a slow disk crawl.
-func candidateDirs() []string {
+func systemDirs() []string {
 	var dirs []string
 	if generator, err := exec.LookPath("ArchipelagoGenerate"); err == nil {
 		dirs = append(dirs, filepath.Dir(generator))

@@ -2,9 +2,11 @@ package generate
 
 import (
 	"context"
+	"fmt"
+	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -12,28 +14,93 @@ import (
 	"github.com/m-this/tf2-archipelago/launcher/internal/settings"
 )
 
-// A fake generator: writes an archive where it is told to and prints a line,
-// which is what the real one does from this side.
+// fakeGeneratorEnv makes a copy of this test binary act as ArchipelagoGenerate.
+const fakeGeneratorEnv = "TF2AP_TEST_FAKE_GENERATOR"
+
+/*
+TestMain points FindApp's search at nothing.
+
+The real search ends at the machine's own Archipelago install, and on Windows
+that is a literal, C:\ProgramData\Archipelago, which no environment variable
+moves. The fake generator used to be a shell script, which Windows does not
+take for ArchipelagoGenerate.exe, so FindApp went on to the real install: Run
+wrote its seven-byte apworld over the real tf2_mvm.apworld and started the real
+generator, and Archipelago's launcher then hung loading a file that is not a
+zip. A test that wants the search opts in with lookIn.
+
+The same binary is the fake generator. fakeGenerator copies it into a folder
+under the generator's name, and Run starts that copy with fakeGeneratorEnv set.
+*/
+func TestMain(m *testing.M) {
+	if os.Getenv(fakeGeneratorEnv) != "" {
+		os.Exit(fakeGenerate(os.Args[1:]))
+	}
+	candidateDirs = func() []string { return nil }
+	os.Exit(m.Run())
+}
+
+// lookIn gives FindApp a search of the test's choosing until the test ends.
+func lookIn(t *testing.T, search func() []string) {
+	t.Helper()
+	saved := candidateDirs
+	candidateDirs = search
+	t.Cleanup(func() { candidateDirs = saved })
+}
+
+// fakeGenerate is what the real generator does from this side: it writes an
+// archive where it is told to, and prints the line that says so.
+func fakeGenerate(args []string) int {
+	out := ""
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] == "--outputpath" {
+			out = args[i+1]
+		}
+	}
+	archive := filepath.Join(out, "AP_123.zip")
+	if err := os.WriteFile(archive, nil, 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Println("Creating final archive at " + archive)
+	return 0
+}
+
+// fakeGenerator makes a folder holding a generator that FindApp accepts and
+// Run can start on this platform: this test binary, under the generator's name.
 func fakeGenerator(t *testing.T) string {
 	t.Helper()
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatalf("cannot find the test binary: %v", err)
+	}
+	name := "ArchipelagoGenerate"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
 	dir := t.TempDir()
-	script := `#!/bin/sh
-out=""
-while [ $# -gt 0 ]; do
-  case "$1" in --outputpath) out="$2"; shift;; esac
-  shift
-done
-echo "Creating final archive at $out/AP_123.zip"
-: > "$out/AP_123.zip"
-`
-	path := filepath.Join(dir, "ArchipelagoGenerate")
-	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
-		t.Fatalf("cannot write the fake generator: %v", err)
-	}
-	if _, err := exec.LookPath("sh"); err != nil {
-		t.Skip("no sh")
-	}
+	copyExecutable(t, self, filepath.Join(dir, name))
+	t.Setenv(fakeGeneratorEnv, "1")
 	return dir
+}
+
+func copyExecutable(t *testing.T, from, to string) {
+	t.Helper()
+	in, err := os.Open(from)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer in.Close()
+	out, err := os.OpenFile(to, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		t.Fatal(err)
+	}
+	if err := out.Close(); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestRunFindsTheAppAndReturnsTheArchive(t *testing.T) {
@@ -95,6 +162,8 @@ func TestFindAppTakesTheExeOrItsFolder(t *testing.T) {
 // The dialog prints this list when it finds nothing, so the given path has to
 // be in it and first.
 func TestSearchPathLeadsWithWhatThePlayerGave(t *testing.T) {
+	// The real list, read and not acted on.
+	lookIn(t, systemDirs)
 	if got := SearchPath(""); len(got) == 0 {
 		t.Fatal("nowhere to look with nothing given")
 	}
