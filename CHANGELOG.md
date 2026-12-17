@@ -14,6 +14,11 @@ in the release notes, so this file is the only place to write it.
   It now loads with a Partial view notice. Items received and checks are
   complete, the mission board lists the missions with a ticket or a check, and
   the goal, the mission modifiers and the starting inventory are unknown.
+- **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
+  The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
+  Windows both failed to start, and the Archipelago plugin and the defender
+  bots failed with them: every setting the launcher sent was an unknown
+  command.
 
 ## v1.18.14
 
