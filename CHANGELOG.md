@@ -14,6 +14,11 @@ in the release notes, so this file is the only place to write it.
   called that mission Complete and counted it toward the goal. A clear now
   counts only when the final wave's check is in too, the same distinction the
   launcher's mission list already makes.
+- **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
+  The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
+  Windows both failed to start, and the Archipelago plugin and the defender
+  bots failed with them: every setting the launcher sent was an unknown
+  command.
 
 ## v1.18.14
 
