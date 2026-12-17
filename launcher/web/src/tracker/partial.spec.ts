@@ -49,6 +49,11 @@ describe('a room archipelago.gg sends no slot data for', () => {
     http.expectOne('./data/missions.json').flush({ missions: [] });
     http.expectOne('./data/weapon_classes.json').flush({ weapons: [] });
     http.expectOne('./data/class_loadouts.json').flush({ classes: [] });
+    // Any other catalogue the page loads beside them. This test is about the
+    // slot data, and the datapackage is only asked for once all of them answer.
+    http
+      .match((request) => request.url.startsWith('./data/'))
+      .forEach((request) => request.flush({}));
     http.expectOne(`${host}/api/datapackage/f3f00d5`).flush({ item_name_to_id: {} });
     http.verify();
 
