@@ -13,11 +13,20 @@ in the release notes, so this file is the only place to write it.
   answered "That does not look like an Archipelago ID". The tracker now says
   that address names no room and asks for the room page link, and a room link
   pasted without `https://` loads.
+- **A game server stopped from its console no longer reads as a crash.** When
+  Windows ends the server because its console got Ctrl+C or closed (exit
+  status `0xc000013a`), the launcher said CRASHED and blamed an unhandled
+  exception. It now says the server was stopped, and the debug bundle no
+  longer looks for a crash dump that was never written.
 - **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
   The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
   Windows both failed to start, and the Archipelago plugin and the defender
   bots failed with them: every setting the launcher sent was an unknown
   command.
+- **Community missions with custom robot weapons work on TF2 build 11345174.**
+  The update made SigMod skip text attributes, a custom weapon model among
+  them, so on Windows a robot dropping a weapon like trespasser's Heavy Machine
+  Gun closed the server. SigMod reads them again on Windows and Linux.
 
 ## v1.18.14
 

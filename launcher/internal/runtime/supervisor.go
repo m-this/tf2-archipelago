@@ -447,6 +447,9 @@ func wrapExit(what string, err error) error {
 	if note := crashNote(err); note != "" {
 		return fmt.Errorf("%s CRASHED: %w (%s)", what, err, note)
 	}
+	if note := stopNote(err); note != "" {
+		return fmt.Errorf("%s stopped: %w (%s)", what, err, note)
+	}
 	return fmt.Errorf("%s stopped: %w", what, err)
 }
 
@@ -473,16 +476,54 @@ func crashNote(err error) string {
 	if code < 0 {
 		return ""
 	}
+	if note, crash := exitStatusNote(uint32(code)); crash {
+		return note
+	}
+	return ""
+}
+
+/* stopNote explains the one exit status that carries the marks of a crash
+ * and is not one.
+ *
+ * 0xc000013a is STATUS_CONTROL_C_EXIT. It has the top two bits every
+ * exception has, but Windows writes it itself when a console control event
+ * ends a program: Ctrl+C, Ctrl+Break, or the console the program reads from
+ * closing. srcds reads the hidden console this program allocates (see
+ * winproc.ConsoleStdin), so whatever ends that console ends the server, which
+ * never faulted. It leaves no minidump, and "CRASHED ... an unhandled
+ * exception" sent the reader after one that was never written.
+ */
+func stopNote(err error) string {
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() < 0 {
+		return ""
+	}
+	if note, crash := exitStatusNote(uint32(exit.ExitCode())); !crash {
+		return note
+	}
+	return ""
+}
+
+// statusControlCExit is STATUS_CONTROL_C_EXIT; see stopNote.
+const statusControlCExit = 0xC000013A
+
+// exitStatusNote words a Windows exit status and says whether it is a crash.
+// It takes the bare number so a test can try statuses that nothing on a Linux
+// test machine can exit with.
+func exitStatusNote(code uint32) (note string, crash bool) {
+	if code == statusControlCExit {
+		return "ended by Ctrl+C or by its console closing, so this is a stop and not a crash", false
+	}
 	// Windows reports an unhandled exception as the NTSTATUS itself, and every
 	// one of those has the top two bits set. 0xc0000005 is the access
 	// violation the game dies with most often.
-	if uint32(code)&0xC0000000 == 0xC0000000 {
-		if name := ntStatusNames[uint32(code)]; name != "" {
-			return name + ", so this is a crash and not a stop"
+	if code&0xC0000000 == 0xC0000000 {
+		if name := ntStatusNames[code]; name != "" {
+			return name + ", so this is a crash and not a stop", true
 		}
-		return "an unhandled exception, so this is a crash and not a stop"
+		return "an unhandled exception, so this is a crash and not a stop", true
 	}
-	return ""
+	return "", false
 }
 
 // ntStatusNames covers the handful worth naming. Anything else still reports as
