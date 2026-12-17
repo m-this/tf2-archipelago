@@ -32,8 +32,11 @@ une room. La page rafraîchit une partie en cours une fois par minute.
   l'équipe en est. Avec l'objectif Final Boss, il nomme la mission.
 - **Mission board** : une carte par mission de la partie, avec son palier et
   ses modificateurs. Chaque carte a une case par check : chaque vague, le
-  tank, le géant et la fin de mission. Une case verte est un check que l'équipe a fait. Une
-  carte est **Complete**, **Available** ou **Ticket needed**.
+  tank, le géant et la fin de mission. Une case verte est un check que la room
+  a enregistré. Une carte est **Complete**, **Cleared elsewhere**,
+  **Available** ou **Ticket needed**. **Cleared elsewhere** veut dire que la
+  room a la fin de mission sans la dernière vague, ce que laisse le collect
+  d'un autre monde. Elle ne compte pas pour l'objectif.
 - **The roster** : les neuf classes. Un portrait allumé est une classe
   débloquée, un portrait éteint est encore verrouillé.
 - **Loadout & equipment** : les objets du serveur entier, comme le grappin.

@@ -138,6 +138,7 @@
               <article
                 class="mission"
                 [class.complete]="mission.complete"
+                [class.cleared-elsewhere]="mission.clearedElsewhere"
                 [class.locked]="mission.locked"
                 [class.final-boss]="mission.finalBoss"
                 [attr.data-tier]="mission.difficulty"
@@ -183,9 +184,21 @@
                   }
                 </div>
                 <div class="mission-state">
-                  <strong>
+                  <strong
+                    [title]="
+                      mission.clearedElsewhere
+                        ? 'A collect from another world sent this clear. The final wave has no check yet.'
+                        : ''
+                    "
+                  >
                     {{
-                      mission.complete ? 'Complete' : mission.locked ? 'Ticket needed' : 'Available'
+                      mission.complete
+                        ? 'Complete'
+                        : mission.clearedElsewhere
+                          ? 'Cleared elsewhere'
+                          : mission.locked
+                            ? 'Ticket needed'
+                            : 'Available'
                     }}
                   </strong>
                   <span>{{ mission.progress }} / {{ mission.locations.length }} checks</span>

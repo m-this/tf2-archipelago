@@ -99,7 +99,10 @@ export interface TrackerSource {
 }
 
 export interface MissionView extends Mission {
+  /** The team cleared it: the room holds its clear and its final wave's check. */
   readonly complete: boolean;
+  /** The room holds its clear without the final wave's check, as another world's collect leaves it. */
+  readonly clearedElsewhere: boolean;
   readonly locked: boolean;
   readonly finalBoss: boolean;
   readonly progress: number;

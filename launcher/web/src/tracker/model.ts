@@ -1,5 +1,6 @@
 import { Mercenary, mercenaries } from '@app/ui/tf2-art';
 
+import { clearState } from './clear-state';
 import {
   BuffEffect,
   BuffWeaponView,
@@ -44,12 +45,10 @@ export function buildView(source: TrackerSource, player: number): TrackerView {
   const checked = checkedFor(source, player);
   const owned = ownedNames(source, player, slotData, missions);
   const missionViews = missions.map((mission) => {
-    const clear = missionClear(mission);
-    const complete = clear !== undefined && checked.has(clear.id);
     const ticket = owned.has(`Mission Ticket: ${mission.name}`);
     return {
       ...mission,
-      complete,
+      ...clearState(mission, missionClear(mission), checked),
       locked: slotData.mission_ticket_importance === 'progression' && !ticket,
       finalBoss: slotData.goal === 'final_boss' && mission.pop_file === slotData.goal_mission,
       progress: mission.locations.filter((location) => checked.has(location.id)).length,
