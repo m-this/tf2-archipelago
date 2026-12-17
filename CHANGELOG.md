@@ -12,6 +12,11 @@ in the release notes, so this file is the only place to write it.
   start the plugin jumped back to the saved wave while nobody was on the
   server yet, which the game ignores, so the team came back at wave 1. It now
   waits for the first player on RED, then five seconds more, and jumps then.
+- **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
+  The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
+  Windows both failed to start, and the Archipelago plugin and the defender
+  bots failed with them: every setting the launcher sent was an unknown
+  command.
 
 ## v1.18.14
 
