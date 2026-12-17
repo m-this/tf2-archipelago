@@ -98,6 +98,13 @@ var sigmodBinariesCheck = regexp.MustCompile(`SigMod: address table made for Ser
 
 var rules = []rule{
 	{crashRule, func(l string) bool {
+		/* 0xc000013a is a server that a console stop ended, not one that
+		   crashed: see stopNote in the runtime package. Launchers before that
+		   printed CRASHED for it, so the status is what is checked, not the
+		   word. */
+		if strings.Contains(l, "exit status 0xc000013a") {
+			return false
+		}
 		return strings.Contains(l, "CRASHED") ||
 			strings.Contains(l, "exit status 0xc0") ||
 			strings.Contains(l, "signal: segmentation fault") ||
