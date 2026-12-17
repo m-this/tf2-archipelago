@@ -23,8 +23,9 @@ pool from being allocated. This matches the fixture in SigMod's own
 [Linux](https://github.com/m-this/sigsegv-mvm-win/blob/a83ba95177dd2091a366ed2c9edafca869b22b1e/.github/workflows/linuxbed.yml#L145)
 and [Windows](https://github.com/m-this/sigsegv-mvm-win/blob/a83ba95177dd2091a366ed2c9edafca869b22b1e/.github/workflows/windows.yml#L384)
 test beds. It leaves the production robot limiter and invader cap in place.
-This headless fixture does not test idle hibernation or human join/wake behavior;
-those need a separate real-client check.
+Production `server.cfg` sets the same value, so a player's server stays awake
+the same way. This headless fixture does not test a human joining; that needs a
+separate real-client check.
 
 The fake RED player uses Medic for missions tagged `medic_only`, including
 Remedic, Engineer for Robotfactory, and Scout otherwise. A case is one mission wave with Bot Surge either

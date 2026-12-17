@@ -4,6 +4,17 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Fixed
+
+- **A server with nobody on it stays awake.** `server.cfg` tried to turn
+  hibernation off with a setting TF2 does not have: the console answered
+  `Unknown command "sv_hibernate_when_empty"`, and an empty server went to
+  sleep anyway, with the plugin's timers stopped until somebody joined. It
+  now uses TF2's own setting, `tf_allow_server_hibernation`. A wave that is
+  still running when the last player leaves carries on without them.
+
 ## v1.18.14
 
 ### Fixed

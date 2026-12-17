@@ -25,11 +25,12 @@ including its own SteamCMD update; the launcher-prepared tree supplies the
 community packs. It never mounts a live server's files.
 
 Startup is checked before the wave runner applies its headless wake-up fixture
-(`tf_allow_server_hibernation 0`). The sweep keeps `sig_mvm_robot_limit` enabled
-and records its readback before and after testing; a disabled or unreadable
-limiter prevents a numeric score. The invader cap, population files, mod code
-and mod settings are unchanged. This fixture models an awake server with a human
-connected; it does not validate idle hibernation or real-client wake-up.
+(`tf_allow_server_hibernation 0`, which production `server.cfg` also sets). The
+sweep keeps `sig_mvm_robot_limit` enabled and records its readback before and
+after testing; a disabled or unreadable limiter prevents a numeric score. The
+invader cap, population files, mod code and mod settings are unchanged. This
+fixture models an awake server with a human connected; it does not validate a
+real client joining.
 Fatal errors and segmentation faults in the captured engine logs prevent a
 passing verdict, including when `srcds_run` restarts the engine and later checks succeed.
 
