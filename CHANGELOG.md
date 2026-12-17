@@ -13,6 +13,11 @@ in the release notes, so this file is the only place to write it.
   answered "That does not look like an Archipelago ID". The tracker now says
   that address names no room and asks for the room page link, and a room link
   pasted without `https://` loads.
+- **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
+  The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
+  Windows both failed to start, and the Archipelago plugin and the defender
+  bots failed with them: every setting the launcher sent was an unknown
+  command.
 
 ## v1.18.14
 
