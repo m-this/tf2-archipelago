@@ -80,6 +80,17 @@
         </div>
       </section>
 
+      @if (run.slotDataFailure; as failure) {
+        <p class="partial-notice" role="status">
+          <strong>Partial view.</strong>
+          archipelago.gg sent no slot data for this room ({{ failure }}). It sends every slot's data
+          in one answer, so one game's data can stop it for the whole room. Items received and
+          checks are complete. The mission board lists only the missions with a ticket or a check,
+          the goal and the mission modifiers are unknown, and the starting inventory is missing, so
+          a starting class can appear locked.
+        </p>
+      }
+
       <section class="stats" aria-label="Run summary">
         <article class="stat">
           <span class="stat-label">Checks cleared</span>
@@ -95,7 +106,13 @@
         <article class="stat">
           <span class="stat-label">Missions</span>
           <strong class="stat-value">{{ run.completed }} / {{ run.missions.length }}</strong>
-          <span class="stat-detail">campaign medals earned</span>
+          <span class="stat-detail">
+            {{
+              run.slotDataFailure
+                ? 'cleared, of those with a ticket or a check'
+                : 'campaign medals earned'
+            }}
+          </span>
         </article>
         <article class="stat">
           <span class="stat-label">Mercenaries</span>
@@ -119,14 +136,16 @@
             <h3>{{ run.goalTitle }}</h3>
             <p>{{ run.goalDescription }}</p>
           </div>
-          <div
-            class="progress-ring"
-            role="img"
-            [style.--progress]="run.goalPercent * 3.6 + 'deg'"
-            [attr.aria-label]="'Goal ' + run.goalPercent + '% complete'"
-          >
-            <span>{{ run.goalPercent }}%</span>
-          </div>
+          @if (!run.slotDataFailure) {
+            <div
+              class="progress-ring"
+              role="img"
+              [style.--progress]="run.goalPercent * 3.6 + 'deg'"
+              [attr.aria-label]="'Goal ' + run.goalPercent + '% complete'"
+            >
+              <span>{{ run.goalPercent }}%</span>
+            </div>
+          }
         </div>
       </app-panel>
 
@@ -195,7 +214,13 @@
                 }
               </article>
             } @empty {
-              <app-empty-state>The mission catalog could not match this seed.</app-empty-state>
+              <app-empty-state>
+                {{
+                  run.slotDataFailure
+                    ? 'No mission has a ticket or a check yet.'
+                    : 'The mission catalog could not match this seed.'
+                }}
+              </app-empty-state>
             }
           </div>
         </app-panel>
@@ -277,9 +302,11 @@
             </div>
             <p class="prototype-note">
               {{
-                run.oldInventory
-                  ? 'This room predates tracker inventory data, so its randomly selected starting classes may appear locked.'
-                  : 'Includes starting inventory and everything received from the multiworld.'
+                run.slotDataFailure
+                  ? 'Everything received from the multiworld. The starting inventory is in the slot data, which archipelago.gg did not send.'
+                  : run.oldInventory
+                    ? 'This room predates tracker inventory data, so its randomly selected starting classes may appear locked.'
+                    : 'Includes starting inventory and everything received from the multiworld.'
               }}
             </p>
           </app-panel>

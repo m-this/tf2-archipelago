@@ -52,6 +52,16 @@ the run holds that this class can equip. Each card names the weapon, the
 other weapons it also covers, each effect with its stack count, and the
 combined level. Close it with the cross or the Escape key.
 
+## When the slot data is missing
+
+archipelago.gg sends every slot's data in one answer. In a large
+multiworld, one game's data can stop that answer for the whole room. The
+page then shows a **Partial view** notice above the counters. Items
+received and checks are complete. The **Mission board** lists only the
+missions with a ticket or a check, the goal and the mission modifiers are
+unknown, and the starting inventory is missing, so a starting class can
+appear locked.
+
 ## Sharing it
 
 Send the room link to your players and tell them to paste it. The page reads

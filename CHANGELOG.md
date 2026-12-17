@@ -4,6 +4,17 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Fixed
+
+- **The campaign tracker opens a room archipelago.gg sends no slot data
+  for.** In a large multiworld one game's slot data can stop archipelago.gg
+  sending anyone's, and the tracker stopped at "Could not load that tracker".
+  It now loads with a Partial view notice. Items received and checks are
+  complete, the mission board lists the missions with a ticket or a check, and
+  the goal, the mission modifiers and the starting inventory are unknown.
+
 ## v1.18.14
 
 ### Fixed

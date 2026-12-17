@@ -96,6 +96,8 @@ export interface TrackerSource {
   readonly received: readonly ReceivedRow[];
   readonly checks: readonly ChecksRow[];
   readonly demoSlotData?: SlotData;
+  /** Why archipelago.gg sent no slot data, when it did not: `HTTP 500`, or `no answer`. */
+  readonly slotDataFailure?: string;
 }
 
 export interface MissionView extends Mission {
@@ -157,4 +159,6 @@ export interface TrackerView {
   readonly goalDescription: string;
   readonly goalPercent: number;
   readonly oldInventory: boolean;
+  /** Set when the view is built from the public tracker data alone. */
+  readonly slotDataFailure?: string;
 }

@@ -3,17 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, defer, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 
 import { sampleSource } from './sample';
+import { SlotDataAnswer, fetchSlotData } from './slot-data';
 import { ResolvedSource, RoomStatus, compactId, defaultHost, parseSource } from './source-address';
-import {
-  ChecksRow,
-  Mission,
-  Player,
-  ReceivedRow,
-  SlotRow,
-  TotalRow,
-  TrackerSource,
-  Weapon,
-} from './types';
+import { ChecksRow, Mission, Player, ReceivedRow, TotalRow, TrackerSource, Weapon } from './types';
 
 const game = 'Team Fortress 2 Mann vs Machine';
 
@@ -72,9 +64,7 @@ export class TrackerSourceClient {
           staticData: this.http.get<StaticTracker>(
             `${resolved.host}/api/static_tracker/${resolved.tracker}`,
           ),
-          slots: this.http.get<readonly SlotRow[]>(
-            `${resolved.host}/api/slot_data_tracker/${resolved.tracker}`,
-          ),
+          slots: fetchSlotData(this.http, resolved.host, resolved.tracker),
           live: this.http.get<LiveTracker>(`${resolved.host}/api/tracker/${resolved.tracker}`),
           catalog: this.catalog(),
         }),
@@ -159,7 +149,7 @@ export class TrackerSourceClient {
     loaded: {
       resolved: ResolvedSource;
       staticData: StaticTracker;
-      slots: readonly SlotRow[];
+      slots: SlotDataAnswer;
       live: LiveTracker;
       catalog: {
         missions: readonly Mission[];
@@ -193,10 +183,11 @@ export class TrackerSourceClient {
       itemNames: new Map(
         Object.entries(gamePackage.item_name_to_id ?? {}).map(([name, id]) => [Number(id), name]),
       ),
-      slots: loaded.slots,
+      slots: loaded.slots.rows,
       totals: loaded.staticData.player_locations_total ?? [],
       received: loaded.live.player_items_received ?? [],
       checks: loaded.live.player_checks_done ?? [],
+      ...(loaded.slots.failure === undefined ? {} : { slotDataFailure: loaded.slots.failure }),
     };
   }
 }
