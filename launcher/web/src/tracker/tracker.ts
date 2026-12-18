@@ -22,6 +22,7 @@ import { Panel } from '@app/ui/panel';
 import { grapplingHookIcon, mercenaryIcons } from '@app/ui/tf2-art';
 import { BotTradingCard } from '@cards/bot-card';
 import { BotCard, BotForm, botCards, rolledCard } from '@cards/catalog';
+import { stateLabels } from './clear-state';
 import { buffsFor, buildView } from './model';
 import { firstWeapon } from './first-weapon';
 import { hideBrokenImage, initialLocation, objectiveLabel, rememberSource } from './presentation';
@@ -101,6 +102,7 @@ export class Tracker implements OnDestroy {
   readonly firstWeapon = firstWeapon;
   readonly powerSegments = Array.from({ length: 10 }, (_, index) => index + 1);
   readonly objectiveLabel = objectiveLabel;
+  readonly stateLabels = stateLabels;
   readonly hideBrokenImage = hideBrokenImage;
   constructor() {
     afterNextRender(() => this.openInitialURL());
