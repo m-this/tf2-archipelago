@@ -333,6 +333,10 @@ main {
   opacity: 0.72;
 }
 
+.mission.cleared-elsewhere .mission-state strong {
+  color: var(--state-info);
+}
+
 .mission.final-boss {
   border-top-color: var(--accent-bright);
   border-right-color: var(--accent-bright);

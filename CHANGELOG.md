@@ -14,6 +14,12 @@ in the release notes, so this file is the only place to write it.
 
 ### Fixed
 
+- **The campaign tracker shows a mission another world collected as Cleared
+  elsewhere.** A finished world's collect sends every check it still holds, so
+  the room can hold the clear of a mission the team never played. The tracker
+  called that mission Complete and counted it toward the goal. A clear now
+  counts only when the final wave's check is in too, the same distinction the
+  launcher's mission list already makes.
 - **A restored run starts at the wave the team had reached.** After a server
   start the plugin jumped back to the saved wave while nobody was on the
   server yet, which the game ignores, so the team came back at wave 1. It now
