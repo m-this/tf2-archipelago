@@ -25,14 +25,14 @@ const labels: Readonly<Record<string, string>> = {
   tally_tanks: 'Tanks destroyed',
 };
 
-// meta.json is where the export keeps the milestones. A data directory staged
-// before meta.json was added to it answers 404, and that means no milestones.
+// A data directory without meta.json answers 404, and that means no milestones.
 // Any other failure fails the catalogue, as a failed missions.json does.
 export function fetchMilestones(http: HttpClient, base: string): Observable<MilestoneList> {
   return http.get<{ readonly milestones?: MilestoneList }>(`${base}/meta.json`).pipe(
     map((meta) => meta.milestones ?? []),
-    catchError((error: HttpErrorResponse) =>
-      error.status === 404 ? of([]) : throwError(() => error),
+    // eslint-disable-next-line no-restricted-syntax -- A caught error is whatever was thrown.
+    catchError((error: unknown) =>
+      error instanceof HttpErrorResponse && error.status === 404 ? of([]) : throwError(() => error),
     ),
   );
 }
