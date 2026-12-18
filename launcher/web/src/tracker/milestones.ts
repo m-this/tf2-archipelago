@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, of, throwError } from 'rxjs';
 
+import { slotDataFor } from './model';
 import { Milestone, TrackerSource } from './types';
 
 export type MilestoneList = readonly Milestone[];
@@ -47,10 +48,9 @@ export function milestonesFor(
   checked: ReadonlySet<number>,
 ): readonly MilestoneTrack[] {
   const all = source.milestones ?? [];
-  const slotData =
-    source.demoSlotData ?? source.slots.find((row) => Number(row.player) === player)?.slot_data;
   const held =
-    slotData?.milestone_checks === true || all.some((milestone) => checked.has(milestone.id));
+    slotDataFor(source, player).milestone_checks === true ||
+    all.some((milestone) => checked.has(milestone.id));
   if (!held) return [];
   const tracks = new Map<string, MilestoneStep[]>();
   for (const milestone of all) {
