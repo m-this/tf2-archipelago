@@ -2,9 +2,10 @@ package generate
 
 import (
 	"context"
+	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -12,27 +13,55 @@ import (
 	"github.com/m-this/tf2-archipelago/launcher/internal/settings"
 )
 
-// A fake generator: writes an archive where it is told to and prints a line,
-// which is what the real one does from this side.
+// fakeGeneratorEnv makes a copy of this test binary act as ArchipelagoGenerate.
+const fakeGeneratorEnv = "TF2AP_TEST_FAKE_GENERATOR"
+
+func TestMain(m *testing.M) {
+	if os.Getenv(fakeGeneratorEnv) != "" {
+		os.Exit(fakeGenerate(os.Args[1:]))
+	}
+	os.Exit(m.Run())
+}
+
+// fakeGenerate is what the real generator does from this side: it writes an
+// archive where it is told to, and prints the line that says so.
+func fakeGenerate(args []string) int {
+	out := ""
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] == "--outputpath" {
+			out = args[i+1]
+		}
+	}
+	archive := filepath.Join(out, "AP_123.zip")
+	if err := os.WriteFile(archive, nil, 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Println("Creating final archive at " + archive)
+	return 0
+}
+
+// fakeGenerator makes a folder holding a generator that FindApp accepts and
+// Run can start on this platform: this test binary, under the generator's name.
 func fakeGenerator(t *testing.T) string {
 	t.Helper()
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatalf("cannot find the test binary: %v", err)
+	}
+	binary, err := os.ReadFile(self)
+	if err != nil {
+		t.Fatalf("cannot read the test binary: %v", err)
+	}
+	name := "ArchipelagoGenerate"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
 	dir := t.TempDir()
-	script := `#!/bin/sh
-out=""
-while [ $# -gt 0 ]; do
-  case "$1" in --outputpath) out="$2"; shift;; esac
-  shift
-done
-echo "Creating final archive at $out/AP_123.zip"
-: > "$out/AP_123.zip"
-`
-	path := filepath.Join(dir, "ArchipelagoGenerate")
-	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, name), binary, 0o755); err != nil {
 		t.Fatalf("cannot write the fake generator: %v", err)
 	}
-	if _, err := exec.LookPath("sh"); err != nil {
-		t.Skip("no sh")
-	}
+	t.Setenv(fakeGeneratorEnv, "1")
 	return dir
 }
 
@@ -82,7 +111,7 @@ func TestFindAppTakesTheExeOrItsFolder(t *testing.T) {
 	appDir := fakeGenerator(t)
 
 	for _, given := range []string{appDir, generatorPath(appDir)} {
-		found, err := FindApp(given)
+		found, err := FindApp(given, nil)
 		if err != nil {
 			t.Fatalf("FindApp(%s): %v", given, err)
 		}
@@ -95,18 +124,19 @@ func TestFindAppTakesTheExeOrItsFolder(t *testing.T) {
 // The dialog prints this list when it finds nothing, so the given path has to
 // be in it and first.
 func TestSearchPathLeadsWithWhatThePlayerGave(t *testing.T) {
-	if got := SearchPath(""); len(got) == 0 {
+	// The real list, read and not acted on.
+	search := SystemDirs()
+	if got := SearchPath("", search); len(got) == 0 {
 		t.Fatal("nowhere to look with nothing given")
 	}
 	elsewhere := filepath.Join("D:", "Games", "Archipelago")
-	got := SearchPath(elsewhere)
+	got := SearchPath(elsewhere, search)
 	if len(got) < 2 || got[0] != elsewhere {
 		t.Errorf("SearchPath = %v", got)
 	}
 }
 
 func TestRunWithoutTheApp(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
 	s := settings.Defaults()
 	s.InstallRoot = t.TempDir()
 	_, err := Run(context.Background(), Options{Settings: s, AppDir: filepath.Join(t.TempDir(), "nowhere")})
@@ -117,8 +147,17 @@ func TestRunWithoutTheApp(t *testing.T) {
 
 // A folder that holds no generator is not the app, whatever its name.
 func TestFindAppRefusesAFolderWithoutAGenerator(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
-	if _, err := FindApp(t.TempDir()); err == nil {
+	if _, err := FindApp(t.TempDir(), nil); err == nil {
 		t.Fatal("an empty folder passed as the Archipelago app")
+	}
+}
+
+// A player whose Archipelago field names the wrong folder still gets the app
+// the search finds.
+func TestFindAppFallsBackToTheSearch(t *testing.T) {
+	app := fakeGenerator(t)
+	found, err := FindApp(t.TempDir(), []string{app})
+	if err != nil || found != app {
+		t.Fatalf("FindApp = %q, %v; want %q", found, err, app)
 	}
 }

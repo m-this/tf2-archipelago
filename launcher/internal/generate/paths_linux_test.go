@@ -45,10 +45,11 @@ func TestLinuxFindsAndRunsOfficialAppImageShape(t *testing.T) {
 	appImage := filepath.Join(home, "Applications", "Archipelago_0.6.7_linux-x86_64.AppImage")
 	fakeAppImage(t, appImage)
 
-	if paths := SearchPath(""); !slices.Contains(paths, appImage) {
+	search := SystemDirs()
+	if paths := SearchPath("", search); !slices.Contains(paths, appImage) {
 		t.Fatalf("search path does not contain %s: %v", appImage, paths)
 	}
-	found, err := FindApp("")
+	found, err := FindApp("", search)
 	if err != nil || found != appImage {
 		t.Fatalf("FindApp() = %q, %v; want %q", found, err, appImage)
 	}
@@ -57,6 +58,7 @@ func TestLinuxFindsAndRunsOfficialAppImageShape(t *testing.T) {
 	s.InstallRoot = t.TempDir()
 	result, err := Run(context.Background(), Options{
 		Settings: s,
+		Search:   search,
 		Apworld:  []byte("PK-fake"),
 		Timeout:  30 * time.Second,
 	})
@@ -83,7 +85,7 @@ func TestLinuxFindsAnExtractedTarballInLocalOpt(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(appDir, "ArchipelagoGenerate"), []byte("generator"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	found, err := FindApp("")
+	found, err := FindApp("", SystemDirs())
 	if err != nil || found != appDir {
 		t.Fatalf("FindApp() = %q, %v; want %q", found, err, appDir)
 	}
@@ -96,7 +98,7 @@ func TestLinuxFindsGeneratorOnPath(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(bin, "ArchipelagoGenerate"), []byte("generator"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	paths := SearchPath("")
+	paths := SearchPath("", SystemDirs())
 	if len(paths) == 0 || paths[0] != bin {
 		t.Fatalf("SearchPath() = %v; PATH generator directory should be first", paths)
 	}
@@ -113,12 +115,12 @@ func TestLinuxIgnoresAnAppImageWithoutExecutePermission(t *testing.T) {
 	if err := os.WriteFile(path, []byte("not executable"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	for _, candidate := range SearchPath("") {
+	for _, candidate := range SearchPath("", SystemDirs()) {
 		if strings.EqualFold(candidate, path) {
 			t.Fatalf("non-executable AppImage appeared in search path: %v", candidate)
 		}
 	}
-	if _, err := FindApp(path); err == nil {
+	if _, err := FindApp(path, nil); err == nil {
 		t.Fatal("an explicitly selected non-executable AppImage was accepted")
 	}
 }

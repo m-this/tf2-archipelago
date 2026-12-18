@@ -227,7 +227,7 @@ func (a *App) CancelSettings() {
 }
 
 func (a *App) formEnvLocked() form.Env {
-	dirs := generate.SearchPath("")
+	dirs := generate.SystemDirs()
 	appDir := ""
 	if len(dirs) > 0 {
 		appDir = dirs[0]
