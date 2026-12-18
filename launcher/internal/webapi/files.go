@@ -55,7 +55,7 @@ func (a *App) FilePath(ctx context.Context, target launcherv1.FileTarget) (strin
 			return "", err
 		}
 		result, err := generate.Run(ctx, generate.Options{
-			Settings: s, AppDir: s.ArchipelagoDir,
+			Settings: s, AppDir: s.ArchipelagoDir, Search: generate.SystemDirs(),
 			Apworld: assets.Apworld(), ArchipelagoVersion: assets.ArchipelagoVersion,
 		})
 		if err != nil {

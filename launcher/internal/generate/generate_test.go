@@ -20,17 +20,7 @@ func TestMain(m *testing.M) {
 	if os.Getenv(fakeGeneratorEnv) != "" {
 		os.Exit(fakeGenerate(os.Args[1:]))
 	}
-	// Emptied so that no test reaches this machine's own Archipelago install.
-	candidateDirs = func() []string { return nil }
 	os.Exit(m.Run())
-}
-
-// lookIn gives FindApp a search of the test's choosing until the test ends.
-func lookIn(t *testing.T, search func() []string) {
-	t.Helper()
-	saved := candidateDirs
-	candidateDirs = search
-	t.Cleanup(func() { candidateDirs = saved })
 }
 
 // fakeGenerate is what the real generator does from this side: it writes an
@@ -121,7 +111,7 @@ func TestFindAppTakesTheExeOrItsFolder(t *testing.T) {
 	appDir := fakeGenerator(t)
 
 	for _, given := range []string{appDir, generatorPath(appDir)} {
-		found, err := FindApp(given)
+		found, err := FindApp(given, nil)
 		if err != nil {
 			t.Fatalf("FindApp(%s): %v", given, err)
 		}
@@ -135,12 +125,12 @@ func TestFindAppTakesTheExeOrItsFolder(t *testing.T) {
 // be in it and first.
 func TestSearchPathLeadsWithWhatThePlayerGave(t *testing.T) {
 	// The real list, read and not acted on.
-	lookIn(t, systemDirs)
-	if got := SearchPath(""); len(got) == 0 {
+	search := SystemDirs()
+	if got := SearchPath("", search); len(got) == 0 {
 		t.Fatal("nowhere to look with nothing given")
 	}
 	elsewhere := filepath.Join("D:", "Games", "Archipelago")
-	got := SearchPath(elsewhere)
+	got := SearchPath(elsewhere, search)
 	if len(got) < 2 || got[0] != elsewhere {
 		t.Errorf("SearchPath = %v", got)
 	}
@@ -159,7 +149,7 @@ func TestRunWithoutTheApp(t *testing.T) {
 // A folder that holds no generator is not the app, whatever its name.
 func TestFindAppRefusesAFolderWithoutAGenerator(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	if _, err := FindApp(t.TempDir()); err == nil {
+	if _, err := FindApp(t.TempDir(), nil); err == nil {
 		t.Fatal("an empty folder passed as the Archipelago app")
 	}
 }
