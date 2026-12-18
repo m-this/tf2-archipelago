@@ -24,8 +24,7 @@ describe('a clear another world collected', () => {
     const view = buildView(withChecks(clear), 1);
     const boss = view.missions.find((mission) => mission.name === 'Broken Parts');
 
-    expect(boss?.complete).toBe(false);
-    expect(boss?.clearedElsewhere).toBe(true);
+    expect(boss?.state).toBe('clearedElsewhere');
     expect(boss?.progress).toBe(1);
     expect(view.completed).toBe(1);
     expect(view.goalPercent).toBe(0);
@@ -35,8 +34,7 @@ describe('a clear another world collected', () => {
     const view = buildView(withChecks(finalWave, clear), 1);
     const boss = view.missions.find((mission) => mission.name === 'Broken Parts');
 
-    expect(boss?.complete).toBe(true);
-    expect(boss?.clearedElsewhere).toBe(false);
+    expect(boss?.state).toBe('complete');
     expect(view.completed).toBe(2);
     expect(view.goalPercent).toBe(100);
   });
@@ -54,6 +52,7 @@ describe('a clear another world collected', () => {
     expect(card?.querySelector('.mission-state strong')?.textContent?.trim()).toBe(
       'Cleared elsewhere',
     );
+    expect(card?.classList.contains('locked')).toBe(true);
     expect(element.querySelectorAll('.mission.cleared-elsewhere')).toHaveLength(1);
   });
 });

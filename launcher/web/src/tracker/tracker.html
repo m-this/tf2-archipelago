@@ -137,8 +137,8 @@
             @for (mission of run.missions; track mission.pop_file) {
               <article
                 class="mission"
-                [class.complete]="mission.complete"
-                [class.cleared-elsewhere]="mission.clearedElsewhere"
+                [class.complete]="mission.state === 'complete'"
+                [class.cleared-elsewhere]="mission.state === 'clearedElsewhere'"
                 [class.locked]="mission.locked"
                 [class.final-boss]="mission.finalBoss"
                 [attr.data-tier]="mission.difficulty"
@@ -186,20 +186,12 @@
                 <div class="mission-state">
                   <strong
                     [title]="
-                      mission.clearedElsewhere
+                      mission.state === 'clearedElsewhere'
                         ? 'A collect from another world sent this clear. The final wave has no check yet.'
                         : ''
                     "
                   >
-                    {{
-                      mission.complete
-                        ? 'Complete'
-                        : mission.clearedElsewhere
-                          ? 'Cleared elsewhere'
-                          : mission.locked
-                            ? 'Ticket needed'
-                            : 'Available'
-                    }}
+                    {{ stateLabels[mission.state] }}
                   </strong>
                   <span>{{ mission.progress }} / {{ mission.locations.length }} checks</span>
                 </div>

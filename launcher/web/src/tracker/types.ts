@@ -99,10 +99,17 @@ export interface TrackerSource {
 }
 
 export interface MissionView extends Mission {
-  /** The team cleared it: the room holds its clear and its final wave's check. */
-  readonly complete: boolean;
-  /** The room holds its clear without the final wave's check, as another world's collect leaves it. */
-  readonly clearedElsewhere: boolean;
+  /**
+   * Complete when the room holds the mission's clear and its final wave's check,
+   * and cleared elsewhere when it holds the clear alone, as another world's
+   * collect leaves it. Without a clear it is locked or available, as `locked` says.
+   */
+  readonly state: 'complete' | 'clearedElsewhere' | 'locked' | 'available';
+  /**
+   * The run needs a ticket for it and the team holds none, whatever the state.
+   * A mission cleared elsewhere still has its final wave to check, and its card
+   * dims while there is no ticket to play it.
+   */
   readonly locked: boolean;
   readonly finalBoss: boolean;
   readonly progress: number;

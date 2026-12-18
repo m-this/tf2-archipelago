@@ -1,6 +1,6 @@
 import { Mission, MissionView, Objective } from './types';
 
-/* Whether the team cleared a mission, read off the checks the room holds.
+/* A mission's state, read off the checks the room holds.
  *
  * Another world's !collect sends every check it still holds, so the room can
  * hold a mission's clear that the team never played. The launcher tells the
@@ -13,9 +13,10 @@ export function clearState(
   mission: Mission,
   clear: Objective | undefined,
   checked: ReadonlySet<number>,
-): Pick<MissionView, 'complete' | 'clearedElsewhere'> {
+  locked: boolean,
+): MissionView['state'] {
   if (clear === undefined || !checked.has(clear.id)) {
-    return { complete: false, clearedElsewhere: false };
+    return locked ? 'locked' : 'available';
   }
   const finalWave = mission.locations
     .filter((location) => location.kind === 'wave_cleared')
@@ -23,6 +24,12 @@ export function clearState(
       (last, location) => ((location.wave ?? 0) > (last?.wave ?? 0) ? location : last),
       undefined,
     );
-  const complete = finalWave === undefined || checked.has(finalWave.id);
-  return { complete, clearedElsewhere: !complete };
+  return finalWave === undefined || checked.has(finalWave.id) ? 'complete' : 'clearedElsewhere';
 }
+
+export const stateLabels: Readonly<Record<MissionView['state'], string>> = {
+  complete: 'Complete',
+  clearedElsewhere: 'Cleared elsewhere',
+  locked: 'Ticket needed',
+  available: 'Available',
+};
