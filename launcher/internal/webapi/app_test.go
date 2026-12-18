@@ -11,6 +11,7 @@ import (
 
 	"github.com/m-this/tf2-archipelago/launcher/internal/form"
 	launcherv1 "github.com/m-this/tf2-archipelago/launcher/internal/gen/tf2ap/launcher/v1"
+	"github.com/m-this/tf2-archipelago/launcher/internal/runshape"
 	apruntime "github.com/m-this/tf2-archipelago/launcher/internal/runtime"
 	"github.com/m-this/tf2-archipelago/launcher/internal/session"
 	"github.com/m-this/tf2-archipelago/launcher/internal/settings"
@@ -62,6 +63,11 @@ func TestSessionHealthCarriesTheGoalAsAnEnum(t *testing.T) {
 		got := sessionProto(session.Snapshot{Health: session.Health{Goal: word}}).GetHealth().GetGoal()
 		if got != want {
 			t.Errorf("goal %q = %v, want %v", word, got, want)
+		}
+	}
+	for _, goal := range runshape.Goals() {
+		if goalNames[goal.Key] == launcherv1.Goal_GOAL_UNSPECIFIED {
+			t.Errorf("goal %q has no enum value, so the page would say nothing about it", goal.Key)
 		}
 	}
 }
