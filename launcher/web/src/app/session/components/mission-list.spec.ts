@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { Frame, LauncherStream } from '@app/server/launcher-stream';
 import { MissionList } from '@app/session/components/mission-list';
-import { SessionHealthSchema, SnapshotSchema } from '@gen/tf2ap/launcher/v1/launcher_pb';
+import { Goal, SessionHealthSchema, SnapshotSchema } from '@gen/tf2ap/launcher/v1/launcher_pb';
 import { StreamMessageSchema } from '@gen/tf2ap/launcher/v1/stream_pb';
 
 /**
@@ -96,7 +96,7 @@ describe('the run goal', () => {
   });
 
   it('names the final boss and tags its row', () => {
-    const element = render({ goal: 'final_boss', goalMission: 'mvm_bigrock_advanced1' });
+    const element = render({ goal: Goal.FINAL_BOSS, goalMission: 'mvm_bigrock_advanced1' });
 
     expect(element.querySelector('.goal-line')?.textContent?.trim()).toBe(
       'Goal: clear Broken Parts, the final boss.',
@@ -110,7 +110,7 @@ describe('the run goal', () => {
   });
 
   it('counts what this server played toward missionsanity, and no collected clear', () => {
-    const element = render({ goal: 'missionsanity', missionsanityTarget: 20 });
+    const element = render({ goal: Goal.MISSIONSANITY, missionsanityTarget: 20 });
 
     expect(element.querySelector('.goal-line')?.textContent?.trim()).toBe(
       'Goal: clear 20 missions in any order. 1 so far.',
@@ -120,7 +120,7 @@ describe('the run goal', () => {
 
   it('says the goal went out once it has', () => {
     const element = render({
-      goal: 'final_boss',
+      goal: Goal.FINAL_BOSS,
       goalMission: 'mvm_bigrock_advanced1',
       goalSent: true,
     });

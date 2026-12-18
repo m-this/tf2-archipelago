@@ -6,7 +6,7 @@ import { LauncherCommands } from '@app/server/launcher-commands';
 import { LauncherStore } from '@app/server/launcher-store';
 import { EmptyState } from '@app/ui/empty-state';
 import { MissionRow, MissionTone, MissionsTable } from '@app/ui/missions-table';
-import { SessionMission } from '@gen/tf2ap/launcher/v1/launcher_pb';
+import { Goal, SessionMission } from '@gen/tf2ap/launcher/v1/launcher_pb';
 
 // What a state means, and the order the table sorts them in: what you can play
 // now first, what you have done last.
@@ -79,7 +79,7 @@ export class MissionList {
   /** The final boss's pop file, or empty when the run is won some other way. */
   private readonly finalBoss = computed(() => {
     const health = this.store.health();
-    return health?.goal === 'final_boss' ? health.goalMission : '';
+    return health?.goal === Goal.FINAL_BOSS ? health.goalMission : '';
   });
 
   /* How the run is won, in one line.
@@ -92,18 +92,18 @@ export class MissionList {
    */
   readonly goalLine = computed(() => {
     const health = this.store.health();
-    if (health === undefined || health.goal === '') {
+    if (health === undefined || health.goal === Goal.UNSPECIFIED) {
       return '';
     }
     if (health.goalSent) {
       return 'Goal reached, and the multiworld has been told.';
     }
     const missions = this.store.missions();
-    if (health.goal === 'final_boss') {
+    if (health.goal === Goal.FINAL_BOSS) {
       const boss = missions.find((mission) => mission.popFile === health.goalMission);
       return `Goal: clear ${boss?.name ?? health.goalMission}, the final boss.`;
     }
-    if (health.goal === 'missionsanity') {
+    if (health.goal === Goal.MISSIONSANITY) {
       const played = missions.filter((mission) => mission.played).length;
       return `Goal: clear ${health.missionsanityTarget} missions in any order. ${played} so far.`;
     }
