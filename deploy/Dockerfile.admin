@@ -41,7 +41,7 @@ RUN make launcher-compose-admin \
 FROM tailscale/tailscale:${TAILSCALE_VERSION} AS tailscale
 
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot
 
 COPY --from=build /composeadmin /composeadmin
 COPY --from=tailscale /usr/local/bin/tailscale /usr/local/bin/tailscale
