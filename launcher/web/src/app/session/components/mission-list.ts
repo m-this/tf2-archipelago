@@ -82,13 +82,10 @@ export class MissionList {
     return health?.goal === Goal.FINAL_BOSS ? health.goalMission : '';
   });
 
-  /* How the run is won, in one line.
-   *
-   * Players asked which mission was the goal, and nobody in the channel could
-   * say (apw-q2u). The seed's slot data names it and the bridge reads it. A
-   * missionsanity run counts the missions this server played, as the bridge's
-   * own goal check does, so a clear another world collected counts here as
-   * little as it counts there.
+  /**
+   * A missionsanity run counts the missions this server played, as the
+   * bridge's own goal check does, so a clear another world collected counts
+   * here as little as it counts there.
    */
   readonly goalLine = computed(() => {
     const health = this.store.health();

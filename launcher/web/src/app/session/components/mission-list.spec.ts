@@ -60,10 +60,7 @@ describe('the Missions empty state', () => {
   });
 });
 
-/**
- * Players asked which mission was the goal, and nobody in the channel could
- * say (apw-q2u). The list says how the run is won, and tags the final boss.
- */
+/** The list says how the run is won, and tags the final boss. */
 describe('the run goal', () => {
   let frames: Subject<Frame>;
 
