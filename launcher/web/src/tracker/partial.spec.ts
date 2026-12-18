@@ -116,6 +116,8 @@ describe('a room archipelago.gg sends no slot data for', () => {
   });
 
   it('says on the page what is missing', () => {
+    // The spec files share one window, so clear the address another spec left.
+    history.replaceState(null, '', location.pathname);
     TestBed.configureTestingModule({ imports: [Tracker], providers: [provideHttpClient()] });
     const fixture = TestBed.createComponent(Tracker);
     fixture.componentInstance.source.set(withoutSlotData());
