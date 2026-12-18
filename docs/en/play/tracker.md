@@ -14,7 +14,9 @@ Open it at
 ## Load a run
 
 1. Copy the room link from `archipelago.gg`, the one you gave the launcher.
-   The room's tracker link or its compact id work too.
+   The room's tracker link or its compact id work too. The address games
+   connect to, such as `archipelago.gg:38281`, names no room, and a server
+   run from the Archipelago Launcher has no room page for the tracker to read.
 2. Paste it into the box and press **Load tracker**.
 3. If the multiworld has more than one Team Fortress 2 server, pick yours.
 

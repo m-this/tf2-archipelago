@@ -14,7 +14,9 @@ Ouvrez-le sur
 
 1. Copiez le lien de la room depuis `archipelago.gg`, celui que vous avez
    donné au lanceur. Le lien du tracker de la room ou son identifiant court
-   marchent aussi.
+   marchent aussi. L'adresse où les jeux se connectent, comme
+   `archipelago.gg:38281`, ne désigne aucune room, et un serveur lancé depuis
+   l'Archipelago Launcher n'a pas de page de room que le tracker puisse lire.
 2. Collez-le dans le champ et appuyez sur **Load tracker**.
 3. Si le multiworld a plus d'un serveur Team Fortress 2, choisissez le vôtre.
 
