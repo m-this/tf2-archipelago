@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/m-this/tf2-archipelago/launcher/internal/form"
+	launcherv1 "github.com/m-this/tf2-archipelago/launcher/internal/gen/tf2ap/launcher/v1"
+	"github.com/m-this/tf2-archipelago/launcher/internal/runshape"
 	apruntime "github.com/m-this/tf2-archipelago/launcher/internal/runtime"
 	"github.com/m-this/tf2-archipelago/launcher/internal/session"
 	"github.com/m-this/tf2-archipelago/launcher/internal/settings"
@@ -48,6 +50,25 @@ func TestSessionMissionShowsReadableRestriction(t *testing.T) {
 	got := sessionProto(session.Snapshot{Missions: []session.Mission{{Loadout: "medic_only"}}})
 	if label := got.GetMissions()[0].GetLoadout(); label != "Medic only" {
 		t.Fatalf("session mission restriction = %q", label)
+	}
+}
+
+func TestSessionHealthCarriesTheGoalAsAnEnum(t *testing.T) {
+	for word, want := range map[string]launcherv1.Goal{
+		"final_boss":    launcherv1.Goal_GOAL_FINAL_BOSS,
+		"missionsanity": launcherv1.Goal_GOAL_MISSIONSANITY,
+		"boss_rush":     launcherv1.Goal_GOAL_UNSPECIFIED, // a goal this launcher has no name for
+		"":              launcherv1.Goal_GOAL_UNSPECIFIED, // a bridge older than the field
+	} {
+		got := sessionProto(session.Snapshot{Health: session.Health{Goal: word}}).GetHealth().GetGoal()
+		if got != want {
+			t.Errorf("goal %q = %v, want %v", word, got, want)
+		}
+	}
+	for _, goal := range runshape.Goals() {
+		if goalNames[goal.Key] == launcherv1.Goal_GOAL_UNSPECIFIED {
+			t.Errorf("goal %q has no enum value, so the page would say nothing about it", goal.Key)
+		}
 	}
 }
 

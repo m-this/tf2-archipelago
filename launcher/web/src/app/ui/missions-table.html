@@ -41,6 +41,9 @@
             @if (row.loadout) {
               <span class="loadout">{{ row.loadout }}</span>
             }
+            @if (row.goal) {
+              <span class="goal">{{ row.goal }}</span>
+            }
           </td>
           @if (playable()) {
             <td class="modifiers">

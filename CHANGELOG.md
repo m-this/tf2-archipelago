@@ -13,6 +13,15 @@ in the release notes, so this file is the only place to write it.
   interface is built with Angular 22.3.4.
 - Servers run SourceMod 1.13.0-git7515.
 
+### Added
+
+- **The launcher says how the run is won.** A line under the Missions heading
+  names the final boss mission, which also carries a Final boss tag in the
+  table, or says how many missions missionsanity asks for and how many the
+  team has played. Players asked which mission was the goal and had nowhere
+  to look: the web tracker marked it, and it cannot read a large room's slot
+  data.
+
 ### Fixed
 
 - **The campaign tracker says what to paste when it is given a game

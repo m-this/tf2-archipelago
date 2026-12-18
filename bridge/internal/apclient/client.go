@@ -135,6 +135,13 @@ type Health struct {
 	Giantsanity bool `json:"giantsanity"`
 	Tanksanity  bool `json:"tanksanity"`
 
+	// Goal is how the run is won, final_boss or missionsanity, with the
+	// mission or the count it names. The launcher shows it to the player;
+	// whether it is reached is still goalReached's to say.
+	Goal                string `json:"goal,omitempty"`
+	GoalMission         string `json:"goal_mission,omitempty"`
+	MissionsanityTarget int    `json:"missionsanity_target,omitempty"`
+
 	DeathLink bool   `json:"death_link"`
 	LastError string `json:"last_error,omitempty"`
 }
@@ -170,6 +177,9 @@ func (c *Client) Health() Health {
 		ClassWeaponSlots:        c.slot.ClassWeaponSlots,
 		Giantsanity:             c.slot.Giantsanity,
 		Tanksanity:              c.slot.Tanksanity,
+		Goal:                    c.slot.Goal,
+		GoalMission:             c.slot.GoalMission,
+		MissionsanityTarget:     c.slot.MissionsanityTarget,
 		DeathLink:               c.slot.DeathLink,
 		LastError:               c.lastError,
 	}

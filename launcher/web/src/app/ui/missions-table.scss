@@ -79,6 +79,13 @@ tbody tr {
   color: var(--state-info);
 }
 
+.goal {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--accent-bright);
+  text-transform: uppercase;
+}
+
 .modifier-list {
   display: flex;
   width: 100%;

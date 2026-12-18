@@ -26,6 +26,14 @@ var statusNames = map[string]launcherv1.ServerStatus{
 	"running":  launcherv1.ServerStatus_SERVER_STATUS_RUNNING,
 }
 
+// goalNames maps the goal word the bridge's /healthz carries to the enum. A
+// goal nobody added here reaches the browser as unspecified, and the Missions
+// list says nothing about it.
+var goalNames = map[string]launcherv1.Goal{
+	"final_boss":    launcherv1.Goal_GOAL_FINAL_BOSS,
+	"missionsanity": launcherv1.Goal_GOAL_MISSIONSANITY,
+}
+
 // Proto is the wire form of one draw.
 //
 // Exported because the fake launcher the browser tests run against builds a
@@ -109,6 +117,8 @@ func sessionProto(s session.Snapshot) *launcherv1.Session {
 			Checks: int32(s.Health.Checks), Items: int32(s.Health.Items),
 			DeathLink: s.Health.DeathLink, GoalSent: s.Health.GoalSent,
 			LastCheck: s.Health.LastCheck, LastError: s.Health.LastError,
+			Goal: goalNames[s.Health.Goal], GoalMission: s.Health.GoalMission,
+			MissionsanityTarget: int32(s.Health.MissionsanityTarget),
 		},
 		Missions: missions,
 		Unlocks:  unlocks,
