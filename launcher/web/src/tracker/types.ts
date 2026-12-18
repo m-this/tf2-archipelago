@@ -101,8 +101,9 @@ export interface TrackerSource {
 export interface MissionView extends Mission {
   /**
    * Complete when the room holds the mission's clear and its final wave's check,
-   * and cleared elsewhere when it holds the clear alone, as another world's
-   * collect leaves it. Without a clear it is locked or available, as `locked` says.
+   * or the clear of a mission with no final wave check, which is logged. Cleared
+   * elsewhere when it holds the clear alone, as another world's collect leaves
+   * it. Without a clear it is locked or available, as `locked` says.
    */
   readonly state: 'complete' | 'clearedElsewhere' | 'locked' | 'available';
   /**

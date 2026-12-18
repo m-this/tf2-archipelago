@@ -1,6 +1,7 @@
 import { Mission, MissionView, Objective } from './types';
 
-/* A mission's state, read off the checks the room holds.
+/* A mission's state, read off the checks the room holds and whether the team
+ * needs a ticket for it.
  *
  * Another world's !collect sends every check it still holds, so the room can
  * hold a mission's clear that the team never played. The launcher tells the
