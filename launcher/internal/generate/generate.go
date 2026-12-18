@@ -131,8 +131,8 @@ func FindApp(given string, search []string) (string, error) {
 }
 
 // SearchPath is every directory or AppImage FindApp looks in, in order: the
-// given location, then search. The settings dialog prints it, because "not
-// where the launcher looked" is only useful with the list beside it.
+// given location, then search. -status prints it when FindApp finds nothing,
+// because "not where the launcher looked" is only useful with the list beside it.
 func SearchPath(given string, search []string) []string {
 	if given == "" {
 		return search
