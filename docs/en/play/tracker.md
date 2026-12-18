@@ -34,8 +34,11 @@ room. The page refreshes a live run once a minute. **Refresh** does it now.
   With the Final Boss goal, it names the mission.
 - **Mission board**: one card per mission of the run, with its tier and its
   modifiers. Each card has one box per check: each wave, the tank, the giant,
-  and the clear. A green box is a check the team made. A card is **Complete**,
-  **Available**, or **Ticket needed**.
+  and the clear. A green box is a check the room holds. A card is
+  **Complete**, **Cleared elsewhere**, **Available**, or **Ticket needed**.
+  **Cleared elsewhere** means the room holds the clear without the final
+  wave, which is what a collect from another world leaves. It does not count
+  toward the goal.
 - **The roster**: the nine classes. A lit portrait is an unlocked class, a
   dim one is still locked.
 - **Loadout and equipment**: the server-wide items, such as the Grappling

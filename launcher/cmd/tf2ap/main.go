@@ -466,7 +466,7 @@ func configureInstall(p *ui.Prompt, s settings.Settings) settings.Settings {
 	fmt.Println("\n--- Install location ---")
 	s.InstallRoot = p.Text("Install root (14 GB of game files)", s.InstallRoot)
 	fmt.Println("Where the Archipelago app is, for generating seeds. Blank looks in:")
-	for _, dir := range generate.SearchPath("") {
+	for _, dir := range generate.SystemDirs() {
 		fmt.Printf("  %s\n", dir)
 	}
 	s.ArchipelagoDir = p.Text("Archipelago app (blank for the list above)", s.ArchipelagoDir)
@@ -544,10 +544,11 @@ func fastDLStatus(s settings.Settings) string {
 // where the launcher looked. -status is what a player reads before asking why
 // Generate seed does nothing.
 func appDirStatus(given string) string {
-	if dir, err := generate.FindApp(given); err == nil {
+	search := generate.SystemDirs()
+	if dir, err := generate.FindApp(given, search); err == nil {
 		return dir
 	}
-	return "not found in " + strings.Join(generate.SearchPath(given), ", ")
+	return "not found in " + strings.Join(generate.SearchPath(given, search), ", ")
 }
 
 func botsStatus(s settings.Settings) string {

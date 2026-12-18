@@ -29,8 +29,12 @@ var ErrNotInstalled = errors.New("the Archipelago app is not installed, or not w
 type Options struct {
 	Settings settings.Settings
 	// AppDir is where the Archipelago app is, or the AppImage itself. Empty
-	// searches the conventional locations for the current platform.
+	// leaves Search to find it.
 	AppDir string
+	// Search is where to look for the app after AppDir, in order; the launcher
+	// passes SystemDirs. Empty looks at AppDir alone, so a test that passes no
+	// Search never reaches this machine's own install.
+	Search []string
 	// Apworld is the world file to install into the app, or empty to leave
 	// whatever the app has.
 	Apworld []byte
@@ -64,7 +68,7 @@ func Run(ctx context.Context, options Options) (Result, error) {
 		options.Timeout = 3 * time.Minute
 	}
 
-	appDir, err := FindApp(options.AppDir)
+	appDir, err := FindApp(options.AppDir, options.Search)
 	if err != nil {
 		return Result{}, err
 	}
@@ -112,13 +116,13 @@ func Run(ctx context.Context, options Options) (Result, error) {
 }
 
 // FindApp returns the app location: the given location if it holds a generator,
-// else the first conventional location that does.
+// else the first location in search that does.
 //
 // The given path may name the generator rather than its folder, or the official
 // Linux AppImage itself, because those are what file pickers and shortcuts hand
 // back.
-func FindApp(given string) (string, error) {
-	for _, dir := range SearchPath(given) {
+func FindApp(given string, search []string) (string, error) {
+	for _, dir := range SearchPath(given, search) {
 		if exists(generatorPath(dir)) {
 			return dir, nil
 		}
@@ -126,15 +130,14 @@ func FindApp(given string) (string, error) {
 	return "", ErrNotInstalled
 }
 
-// SearchPath is every directory or AppImage FindApp looks in, in order. The settings
-// dialog prints it, because "not where the launcher looked" is only useful
-// with the list beside it.
-func SearchPath(given string) []string {
-	dirs := candidateDirs()
+// SearchPath is every directory or AppImage FindApp looks in, in order: the
+// given location, then search. -status prints it when FindApp finds nothing,
+// because "not where the launcher looked" is only useful with the list beside it.
+func SearchPath(given string, search []string) []string {
 	if given == "" {
-		return dirs
+		return search
 	}
-	return uniquePaths(append([]string{appDirOf(given)}, dirs...))
+	return uniquePaths(append([]string{appDirOf(given)}, search...))
 }
 
 // appDirOf takes the folder out of a path that names the generator. Other files

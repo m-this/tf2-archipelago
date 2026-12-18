@@ -6,6 +6,12 @@ in the release notes, so this file is the only place to write it.
 
 ## Unreleased
 
+### Changed
+
+- The Docker server stack runs Tailscale 1.106.6 and Caddy 2.11.9, and its
+  admin and bridge images are built on Debian 13. The launcher's browser
+  interface is built with Angular 22.3.4.
+
 ### Fixed
 
 - **The campaign tracker says what to paste when it is given a game
@@ -13,6 +19,12 @@ in the release notes, so this file is the only place to write it.
   answered "That does not look like an Archipelago ID". The tracker now says
   that address names no room and asks for the room page link, and a room link
   pasted without `https://` loads.
+- **The campaign tracker shows a mission another world collected as Cleared
+  elsewhere.** A finished world's collect sends every check it still holds, so
+  the room can hold the clear of a mission the team never played. The tracker
+  called that mission Complete and counted it toward the goal. A clear now
+  counts only when the final wave's check is in too, the same distinction the
+  launcher's mission list already makes.
 - **A restored run starts at the wave the team had reached.** After a server
   start the plugin jumped back to the saved wave while nobody was on the
   server yet, which the game ignores, so the team came back at wave 1. It now

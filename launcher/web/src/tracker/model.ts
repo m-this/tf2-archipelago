@@ -1,5 +1,6 @@
 import { Mercenary, mercenaries } from '@app/ui/tf2-art';
 
+import { clearState } from './clear-state';
 import {
   BuffEffect,
   BuffWeaponView,
@@ -44,13 +45,12 @@ export function buildView(source: TrackerSource, player: number): TrackerView {
   const checked = checkedFor(source, player);
   const owned = ownedNames(source, player, slotData, missions);
   const missionViews = missions.map((mission) => {
-    const clear = missionClear(mission);
-    const complete = clear !== undefined && checked.has(clear.id);
     const ticket = owned.has(`Mission Ticket: ${mission.name}`);
+    const locked = slotData.mission_ticket_importance === 'progression' && !ticket;
     return {
       ...mission,
-      complete,
-      locked: slotData.mission_ticket_importance === 'progression' && !ticket,
+      state: clearState(mission, missionClear(mission), checked, locked),
+      locked,
       finalBoss: slotData.goal === 'final_boss' && mission.pop_file === slotData.goal_mission,
       progress: mission.locations.filter((location) => checked.has(location.id)).length,
       modifiers: slotData.mission_modifiers?.[mission.pop_file] ?? [],
@@ -67,7 +67,7 @@ export function buildView(source: TrackerSource, player: number): TrackerView {
     classWeaponSlots,
     slotData.class_weapon_slots_any_order === true,
   );
-  const completed = missionViews.filter((mission) => mission.complete).length;
+  const completed = missionViews.filter((mission) => mission.state === 'complete').length;
   const total =
     source.mode === 'demo'
       ? missions.reduce((sum, mission) => sum + mission.locations.length, 0)
@@ -200,7 +200,7 @@ function describeGoal(
     };
   }
   const goal = missions.find((mission) => mission.pop_file === slotData.goal_mission);
-  const progress = goal?.complete === true ? 1 : 0;
+  const progress = goal?.state === 'complete' ? 1 : 0;
   return {
     goalTitle: goal === undefined ? 'Final Boss' : `Final Boss: ${goal.name}`,
     goalDescription:
