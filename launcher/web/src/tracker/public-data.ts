@@ -11,8 +11,10 @@ const unknownGoal: Pick<TrackerView, 'goalTitle' | 'goalDescription' | 'goalPerc
   goalPercent: 0,
 };
 
+type PartialRoom = typeof unknownGoal & Pick<TrackerView, 'oldInventory' | 'slotDataFailure'>;
+
 /** Overrides for a view built from the public data alone, or none when the slot data came. */
-export function partialView(failure: string | undefined): Partial<TrackerView> {
+export function partialView(failure: string | undefined): Partial<PartialRoom> {
   return failure === undefined
     ? {}
     : { ...unknownGoal, oldInventory: false, slotDataFailure: failure };
