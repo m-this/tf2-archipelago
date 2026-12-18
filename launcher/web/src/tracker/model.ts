@@ -170,7 +170,7 @@ function ownedNames(
   return names;
 }
 
-function slotDataFor(source: TrackerSource, player: number): SlotData {
+export function slotDataFor(source: TrackerSource, player: number): SlotData {
   return source.demoSlotData ?? rowFor(source.slots, player)?.slot_data ?? {};
 }
 

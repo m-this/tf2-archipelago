@@ -276,7 +276,7 @@ web-build: web-ready
 # catalogues rather than commit a second copy of any of them.
 tracker-data:
 	mkdir -p $(WEB)/src/tracker/data
-	cp apworld/tf2_mvm/data/missions.json apworld/tf2_mvm/data/weapon_classes.json apworld/tf2_mvm/data/class_loadouts.json $(WEB)/src/tracker/data/
+	cp apworld/tf2_mvm/data/missions.json apworld/tf2_mvm/data/weapon_classes.json apworld/tf2_mvm/data/class_loadouts.json apworld/tf2_mvm/data/meta.json $(WEB)/src/tracker/data/
 
 tracker-build: web-ready tracker-data
 	$(NPM) run build:tracker

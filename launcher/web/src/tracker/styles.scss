@@ -516,6 +516,24 @@ main {
   border-color: var(--state-good);
 }
 
+.milestone-list,
+.milestone-track {
+  display: grid;
+  gap: var(--gap-sm);
+}
+
+.milestone-track small {
+  color: var(--text-mute);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.milestone-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
 .mission-state {
   align-items: flex-end;
   flex-direction: column;

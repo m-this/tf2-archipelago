@@ -13,6 +13,14 @@ in the release notes, so this file is the only place to write it.
   interface is built with Angular 22.3.4.
 - Servers run SourceMod 1.13.0-git7515.
 
+### Added
+
+- **The campaign tracker shows the milestone checks.** With milestone checks
+  on, a Milestones panel has a row for robots destroyed, giants killed and
+  tanks destroyed, with a box per threshold that turns green once the room
+  holds it. Those checks counted toward the checks cleared, but nothing on the
+  page showed them.
+
 ### Fixed
 
 - **The campaign tracker says what to paste when it is given a game
