@@ -137,7 +137,6 @@ func TestSearchPathLeadsWithWhatThePlayerGave(t *testing.T) {
 }
 
 func TestRunWithoutTheApp(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
 	s := settings.Defaults()
 	s.InstallRoot = t.TempDir()
 	_, err := Run(context.Background(), Options{Settings: s, AppDir: filepath.Join(t.TempDir(), "nowhere")})
@@ -148,8 +147,17 @@ func TestRunWithoutTheApp(t *testing.T) {
 
 // A folder that holds no generator is not the app, whatever its name.
 func TestFindAppRefusesAFolderWithoutAGenerator(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
 	if _, err := FindApp(t.TempDir(), nil); err == nil {
 		t.Fatal("an empty folder passed as the Archipelago app")
+	}
+}
+
+// A player whose Archipelago field names the wrong folder still gets the app
+// the search finds.
+func TestFindAppFallsBackToTheSearch(t *testing.T) {
+	app := fakeGenerator(t)
+	found, err := FindApp(t.TempDir(), []string{app})
+	if err != nil || found != app {
+		t.Fatalf("FindApp = %q, %v; want %q", found, err, app)
 	}
 }
