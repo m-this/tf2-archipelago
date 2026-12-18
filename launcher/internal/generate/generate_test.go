@@ -16,24 +16,11 @@ import (
 // fakeGeneratorEnv makes a copy of this test binary act as ArchipelagoGenerate.
 const fakeGeneratorEnv = "TF2AP_TEST_FAKE_GENERATOR"
 
-/*
-TestMain points FindApp's search at nothing.
-
-The real search ends at the machine's own Archipelago install, and on Windows
-that is a literal, C:\ProgramData\Archipelago, which no environment variable
-moves. The fake generator used to be a shell script, which Windows does not
-take for ArchipelagoGenerate.exe, so FindApp went on to the real install: Run
-wrote its seven-byte apworld over the real tf2_mvm.apworld and started the real
-generator, and Archipelago's launcher then hung loading a file that is not a
-zip. A test that wants the search opts in with lookIn.
-
-The same binary is the fake generator. fakeGenerator copies it into a folder
-under the generator's name, and Run starts that copy with fakeGeneratorEnv set.
-*/
 func TestMain(m *testing.M) {
 	if os.Getenv(fakeGeneratorEnv) != "" {
 		os.Exit(fakeGenerate(os.Args[1:]))
 	}
+	// Emptied so that no test reaches this machine's own Archipelago install.
 	candidateDirs = func() []string { return nil }
 	os.Exit(m.Run())
 }
