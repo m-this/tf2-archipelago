@@ -11,6 +11,7 @@ in the release notes, so this file is the only place to write it.
 - The Docker server stack runs Tailscale 1.106.6 and Caddy 2.11.9, and its
   admin and bridge images are built on Debian 13. The launcher's browser
   interface is built with Angular 22.3.4.
+- Servers run SourceMod 1.13.0-git7515.
 
 ### Fixed
 
