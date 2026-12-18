@@ -8,6 +8,12 @@ in the release notes, so this file is the only place to write it.
 
 ### Fixed
 
+- **The campaign tracker opens a room archipelago.gg sends no slot data
+  for.** In a large multiworld one game's slot data can stop archipelago.gg
+  sending anyone's, and the tracker stopped at "Could not load that tracker".
+  It now loads with a Partial view notice. Items received and checks are
+  complete, the mission board lists the missions with a ticket or a check, and
+  the goal, the mission modifiers and the starting inventory are unknown.
 - **A restored run starts at the wave the team had reached.** After a server
   start the plugin jumped back to the saved wave while nobody was on the
   server yet, which the game ignores, so the team came back at wave 1. It now

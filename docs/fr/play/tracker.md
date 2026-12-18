@@ -52,6 +52,16 @@ nomme l'arme, les autres armes qu'elle couvre aussi, chaque effet avec son
 nombre de niveaux, et le niveau combiné. Fermez-la avec la croix ou la touche
 Échap.
 
+## Quand les données du slot manquent
+
+archipelago.gg envoie les données de tous les slots en une seule réponse. Dans
+un grand multiworld, les données d'un seul jeu peuvent bloquer cette réponse
+pour toute la room. La page affiche alors l'avertissement **Partial view**
+au-dessus des compteurs. Les objets reçus et les checks sont complets. Le
+**Mission board** ne liste que les missions avec un ticket ou un check,
+l'objectif et les modificateurs de mission sont inconnus, et l'inventaire de
+départ manque, donc une classe de départ peut apparaître verrouillée.
+
 ## Le partager
 
 Envoyez le lien de la room à vos joueurs et dites-leur de le coller. La page

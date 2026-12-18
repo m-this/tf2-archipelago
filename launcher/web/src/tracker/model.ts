@@ -20,6 +20,14 @@ import {
   weaponDisplayName,
 } from './presentation';
 import { loadoutView } from './loadout';
+import {
+  checkedFor,
+  partialView,
+  receivedNames,
+  rowFor,
+  slotDataFor,
+  ticketPrefix,
+} from './public-data';
 
 const startSlots: Readonly<Record<string, number>> = {
   normal: 1,
@@ -99,6 +107,7 @@ export function buildView(source: TrackerSource, player: number): TrackerView {
     total,
     ...goal,
     oldInventory: source.mode === 'live' && slotData.tracker?.starting_items === undefined,
+    ...partialView(source.slotDataFailure),
   };
 }
 
@@ -141,22 +150,13 @@ function activeMissions(source: TrackerSource, slotData: SlotData): readonly Mis
     .filter((mission): mission is Mission => mission !== undefined);
 }
 
-function checkedFor(source: TrackerSource, player: number): ReadonlySet<number> {
-  return new Set(rowFor(source.checks, player)?.locations ?? []);
-}
-
 function ownedNames(
   source: TrackerSource,
   player: number,
   slotData: SlotData,
   missions: readonly Mission[],
 ): ReadonlyMap<string, number> {
-  const names = new Map<string, number>();
-  for (const item of rowFor(source.received, player)?.items ?? []) {
-    const id = Number('item' in item ? item.item : item[0]);
-    const name = displayItemName(source.itemNames.get(id) ?? `Unknown item ${id}`);
-    names.set(name, (names.get(name) ?? 0) + 1);
-  }
+  const names = receivedNames(source, player);
   for (const item of slotData.tracker?.starting_items ?? slotData.starting_items ?? []) {
     const rawName = typeof item === 'number' ? source.itemNames.get(item) : item;
     const name = rawName === undefined ? undefined : displayItemName(rawName);
@@ -164,21 +164,10 @@ function ownedNames(
   }
   const start = missions.find((mission) => mission.pop_file === slotData.start_mission);
   if (start !== undefined) {
-    const ticket = `Mission Ticket: ${start.name}`;
+    const ticket = `${ticketPrefix}${start.name}`;
     names.set(ticket, Math.max(1, names.get(ticket) ?? 0));
   }
   return names;
-}
-
-function slotDataFor(source: TrackerSource, player: number): SlotData {
-  return source.demoSlotData ?? rowFor(source.slots, player)?.slot_data ?? {};
-}
-
-function rowFor<T extends { readonly player: number }>(
-  rows: readonly T[],
-  player: number,
-): T | undefined {
-  return rows.find((row) => Number(row.player) === player);
 }
 
 function missionClear(mission: Mission): Objective | undefined {

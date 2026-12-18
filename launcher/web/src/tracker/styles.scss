@@ -171,6 +171,20 @@ main {
   gap: var(--gap-lg);
 }
 
+.partial-notice {
+  margin: 0;
+  padding: 12px 15px;
+  color: var(--text-dim);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--state-warn);
+  border-radius: var(--radius-panel);
+}
+
+.partial-notice strong {
+  color: var(--state-warn);
+}
+
 .run-header {
   display: flex;
   align-items: flex-end;
