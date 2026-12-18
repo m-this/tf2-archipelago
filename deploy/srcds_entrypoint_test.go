@@ -198,10 +198,11 @@ install_server_cfg`)
 
 // The start mission waits for ten seconds of game time, and an empty server
 // that hibernates never lets them pass (376b0994). The launcher wrote this
-// line; the image did not.
+// line; the image did not. The line once set sv_hibernate_when_empty, which
+// TF2 does not have, so both kept hibernating with it in place.
 func TestTheDockerServerStaysAwakeWhenEmpty(t *testing.T) {
 	t.Parallel()
-	if config := renderDockerServerCfg(t); !strings.Contains(config, "sv_hibernate_when_empty 0\n") {
+	if config := renderDockerServerCfg(t); !strings.Contains(config, "\ntf_allow_server_hibernation 0\n") {
 		t.Fatalf("server.cfg lets an empty server hibernate:\n%s", config)
 	}
 }
