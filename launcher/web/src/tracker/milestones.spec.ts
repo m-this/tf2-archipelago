@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -58,21 +58,28 @@ describe('milestones', () => {
     expect(tracksOf(withMilestones(undefined))).toEqual([]);
   });
 
-  it('reads meta.json, and goes without it rather than without the tracker', () => {
+  it('reads meta.json, goes without a missing one and passes on any other failure', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpClient);
     const controller = TestBed.inject(HttpTestingController);
     const got: MilestoneList[] = [];
+    const failed: number[] = [];
 
     fetchMilestones(http, './data').subscribe((list) => got.push(list));
     controller.expectOne('./data/meta.json').flush({ format_version: 8, milestones });
     fetchMilestones(http, './data').subscribe((list) => got.push(list));
     controller.expectOne('./data/meta.json').flush('', { status: 404, statusText: 'Not Found' });
+    fetchMilestones(http, './data').subscribe({
+      next: (list) => got.push(list),
+      error: (error: HttpErrorResponse) => failed.push(error.status),
+    });
+    controller.expectOne('./data/meta.json').flush('', { status: 500, statusText: 'Server Error' });
     controller.verify();
 
     expect(got).toEqual([milestones, []]);
+    expect(failed).toEqual([500]);
   });
 
   it('shows the panel with the boxes the room holds', () => {
