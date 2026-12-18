@@ -58,7 +58,7 @@ describe('milestones', () => {
     expect(tracksOf(withMilestones(undefined))).toEqual([]);
   });
 
-  it('reads meta.json, goes without a missing one and passes on any other failure', () => {
+  it('reads meta.json, goes without a missing one and lets any other failure through', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -66,20 +66,23 @@ describe('milestones', () => {
     const controller = TestBed.inject(HttpTestingController);
     const got: MilestoneList[] = [];
     const failed: number[] = [];
-
-    fetchMilestones(http, './data').subscribe((list) => got.push(list));
-    controller.expectOne('./data/meta.json').flush({ format_version: 8, milestones });
-    fetchMilestones(http, './data').subscribe((list) => got.push(list));
-    controller.expectOne('./data/meta.json').flush('', { status: 404, statusText: 'Not Found' });
-    fetchMilestones(http, './data').subscribe({
-      next: (list) => got.push(list),
+    const watch = {
+      next: (list: MilestoneList) => got.push(list),
       error: (error: HttpErrorResponse) => failed.push(error.status),
-    });
+    };
+
+    fetchMilestones(http, './data').subscribe(watch);
+    controller.expectOne('./data/meta.json').flush({ format_version: 8, milestones });
+    fetchMilestones(http, './data').subscribe(watch);
+    controller.expectOne('./data/meta.json').flush('', { status: 404, statusText: 'Not Found' });
+    fetchMilestones(http, './data').subscribe(watch);
     controller.expectOne('./data/meta.json').flush('', { status: 500, statusText: 'Server Error' });
+    fetchMilestones(http, './data').subscribe(watch);
+    controller.expectOne('./data/meta.json').error(new ProgressEvent('error'));
     controller.verify();
 
     expect(got).toEqual([milestones, []]);
-    expect(failed).toEqual([500]);
+    expect(failed).toEqual([500, 0]);
   });
 
   it('shows the panel with the boxes the room holds', () => {
