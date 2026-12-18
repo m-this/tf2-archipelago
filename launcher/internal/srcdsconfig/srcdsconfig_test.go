@@ -263,6 +263,10 @@ func TestInstallServerCfgCarriesTheRunAndTheBots(t *testing.T) {
 // A server with nobody on it hibernates the moment its map is up, and its game
 // clock stops there. The start mission waits for SigMod's first ten seconds of
 // game time to pass, so it waited until somebody joined (apw-o96).
+//
+// The line used to set sv_hibernate_when_empty, which TF2 does not have:
+// srcds answered "Unknown command" and the server hibernated anyway. TF2's
+// convar is tf_allow_server_hibernation.
 func TestInstallServerCfgKeepsTheServerAwake(t *testing.T) {
 	s := settings.Settings{InstallRoot: t.TempDir()}
 	if err := Install(s); err != nil {
@@ -272,8 +276,9 @@ func TestInstallServerCfgKeepsTheServerAwake(t *testing.T) {
 	if err != nil {
 		t.Fatalf("cannot read server.cfg: %v", err)
 	}
-	if !strings.Contains(string(cfg), "sv_hibernate_when_empty 0") {
-		t.Errorf("an empty server hibernates and drops the plugin's mission switch:\n%s", cfg)
+	// The line, not the word: the comment above it names the convar too.
+	if got := directive(string(cfg), "tf_allow_server_hibernation"); got != "0" {
+		t.Errorf("an empty server hibernates and holds the plugin's mission switch until somebody joins: tf_allow_server_hibernation = %q, want \"0\":\n%s", got, cfg)
 	}
 }
 
