@@ -76,6 +76,8 @@ describe('milestones', () => {
   });
 
   it('shows the panel with the boxes the room holds', () => {
+    // The spec files share one jsdom window, so clear the address another spec left.
+    history.replaceState(null, '', location.pathname);
     TestBed.configureTestingModule({ imports: [Tracker], providers: [provideHttpClient()] });
     const fixture = TestBed.createComponent(Tracker);
     fixture.componentInstance.source.set(withMilestones(true, hundred));
