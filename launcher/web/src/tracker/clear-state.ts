@@ -24,7 +24,15 @@ export function clearState(
       (last, location) => ((location.wave ?? 0) > (last?.wave ?? 0) ? location : last),
       undefined,
     );
-  return finalWave === undefined || checked.has(finalWave.id) ? 'complete' : 'clearedElsewhere';
+  // missions.json exports no mission without a check for its final wave, and
+  // the public data cannot say who made the clear, so it counts as the team's.
+  if (finalWave === undefined) {
+    console.error(
+      `${mission.name} has no check for its final wave, so its clear counts as the team's.`,
+    );
+    return 'complete';
+  }
+  return checked.has(finalWave.id) ? 'complete' : 'clearedElsewhere';
 }
 
 export const stateLabels: Readonly<Record<MissionView['state'], string>> = {

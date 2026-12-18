@@ -39,6 +39,23 @@ describe('a clear another world collected', () => {
     expect(view.goalPercent).toBe(100);
   });
 
+  it("counts as the team's when the mission has no final wave check, and logs it", () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    onTestFinished(() => error.mockRestore());
+    const waveless = {
+      pop_file: 'mvm_waveless',
+      name: 'Waveless',
+      difficulty: 'normal',
+      locations: [{ id: 1, name: 'Waveless Complete', kind: 'mission_cleared' }],
+    };
+    const view = buildView({ ...withChecks(1), catalog: [waveless] }, 1);
+
+    expect(view.missions[0]?.state).toBe('complete');
+    expect(view.completed).toBe(1);
+    expect(error).toHaveBeenCalledOnce();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Waveless'));
+  });
+
   it('says so on the card', () => {
     TestBed.configureTestingModule({ imports: [Tracker], providers: [provideHttpClient()] });
     const fixture = TestBed.createComponent(Tracker);
