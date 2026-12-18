@@ -3,7 +3,6 @@ package generate
 import (
 	"context"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -73,34 +72,20 @@ func fakeGenerator(t *testing.T) string {
 	if err != nil {
 		t.Fatalf("cannot find the test binary: %v", err)
 	}
+	binary, err := os.ReadFile(self)
+	if err != nil {
+		t.Fatalf("cannot read the test binary: %v", err)
+	}
 	name := "ArchipelagoGenerate"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
 	dir := t.TempDir()
-	copyExecutable(t, self, filepath.Join(dir, name))
+	if err := os.WriteFile(filepath.Join(dir, name), binary, 0o755); err != nil {
+		t.Fatalf("cannot write the fake generator: %v", err)
+	}
 	t.Setenv(fakeGeneratorEnv, "1")
 	return dir
-}
-
-func copyExecutable(t *testing.T, from, to string) {
-	t.Helper()
-	in, err := os.Open(from)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer in.Close()
-	out, err := os.OpenFile(to, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		out.Close()
-		t.Fatal(err)
-	}
-	if err := out.Close(); err != nil {
-		t.Fatal(err)
-	}
 }
 
 func TestRunFindsTheAppAndReturnsTheArchive(t *testing.T) {
