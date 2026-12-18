@@ -5,11 +5,18 @@ import { SlotData, TrackerSource, TrackerView } from './types';
 
 export const ticketPrefix = 'Mission Ticket: ';
 
-export const unknownGoal: Pick<TrackerView, 'goalTitle' | 'goalDescription' | 'goalPercent'> = {
+const unknownGoal: Pick<TrackerView, 'goalTitle' | 'goalDescription' | 'goalPercent'> = {
   goalTitle: 'Goal unknown',
   goalDescription: 'The goal is in the slot data, which archipelago.gg did not send.',
   goalPercent: 0,
 };
+
+/** Overrides for a view built from the public data alone, or none when the slot data came. */
+export function partialView(failure: string | undefined): Partial<TrackerView> {
+  return failure === undefined
+    ? {}
+    : { ...unknownGoal, oldInventory: false, slotDataFailure: failure };
+}
 
 export function rowFor<T extends { readonly player: number }>(
   rows: readonly T[],
@@ -34,7 +41,7 @@ export function receivedNames(source: TrackerSource, player: number): Map<string
 
 /** The slot data the seed wrote, or what the public data implies when archipelago.gg sent none. */
 export function slotDataFor(source: TrackerSource, player: number): SlotData {
-  if (source.mode === 'live' && source.slotDataFailure !== undefined) {
+  if (source.slotDataFailure !== undefined) {
     return publicSlotData(source, player);
   }
   return source.demoSlotData ?? rowFor(source.slots, player)?.slot_data ?? {};

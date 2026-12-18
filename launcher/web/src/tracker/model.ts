@@ -22,11 +22,11 @@ import {
 import { loadoutView } from './loadout';
 import {
   checkedFor,
+  partialView,
   receivedNames,
   rowFor,
   slotDataFor,
   ticketPrefix,
-  unknownGoal,
 } from './public-data';
 
 const startSlots: Readonly<Record<string, number>> = {
@@ -38,7 +38,6 @@ const startSlots: Readonly<Record<string, number>> = {
 };
 
 export function buildView(source: TrackerSource, player: number): TrackerView {
-  const failure = source.mode === 'live' ? source.slotDataFailure : undefined;
   const slotData = slotDataFor(source, player);
   const missions = activeMissions(source, slotData).map((mission) => ({
     ...mission,
@@ -82,8 +81,7 @@ export function buildView(source: TrackerSource, player: number): TrackerView {
       ? missions.reduce((sum, mission) => sum + mission.locations.length, 0)
       : (rowFor(source.totals, player)?.total_locations ??
         missions.reduce((sum, mission) => sum + mission.locations.length, 0));
-  const goal =
-    failure === undefined ? describeGoal(slotData, missionViews, completed) : unknownGoal;
+  const goal = describeGoal(slotData, missionViews, completed);
 
   return {
     player,
@@ -108,11 +106,8 @@ export function buildView(source: TrackerSource, player: number): TrackerView {
     completed,
     total,
     ...goal,
-    oldInventory:
-      source.mode === 'live' &&
-      failure === undefined &&
-      slotData.tracker?.starting_items === undefined,
-    ...(failure === undefined ? {} : { slotDataFailure: failure }),
+    oldInventory: source.mode === 'live' && slotData.tracker?.starting_items === undefined,
+    ...partialView(source.slotDataFailure),
   };
 }
 
