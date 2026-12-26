@@ -263,6 +263,7 @@ class TF2MvMWorld(World):
                 f"{len(available)} mission(s), too few checks for the unlocks the run needs. "
                 f"Lower difficulty_pool."
             )
+        self._open_the_run(drawn, spare, asked)
         if len(drawn) > wanted:
             logging.info(
                 "%s: drew %d missions rather than %d, so the run has room for its unlocks",
@@ -287,8 +288,7 @@ class TF2MvMWorld(World):
                 f"start_mission, or set goal to missionsanity."
             )
 
-        share = self.options.missionsanity_percentage.value / 100
-        self.missionsanity_target = max(1, math.ceil(len(self.missions) * share))
+        self.missionsanity_target = self._missionsanity_count(len(self.missions))
 
         requirement = REQUIREMENTS[self.start_mission.difficulty]
         tickets = (
@@ -344,6 +344,182 @@ class TF2MvMWorld(World):
             remaining = [base for base in data.BOT_CARD_BASES if base not in starters]
             self.random.shuffle(remaining)
             self.bot_card_rewards = [self._roll_bot_card(base) for base in remaining]
+
+    def _open_the_run(
+        self, drawn: list[data.Mission], spare: list[data.Mission], asked: data.Mission | None
+    ) -> None:
+        """Change the draw, in place, when no placement can take it past its first missions.
+
+        Swapping one mission keeps mission_count, so that is tried first: for a
+        mission of the same tier, then for any. Adding missions comes after. A
+        draw that already works is left alone and rolls nothing.
+        """
+        if not self._locked_out(drawn, asked):
+            return
+        by_tier = sorted(drawn, key=self._tier_order)
+        hardest = by_tier[-1]
+        for same_tier in (True, False):
+            for out in by_tier:
+                if out is asked:
+                    continue
+                kept = [mission for mission in drawn if mission is not out]
+                fits = [
+                    mission
+                    for mission in spare
+                    if (mission.difficulty == out.difficulty or not same_tier)
+                    # The hardest mission is the goal of a Final Boss run.
+                    and (out is hardest or self._tier_order(mission) < self._tier_order(hardest))
+                    and self._opens([*kept, mission], asked)
+                ]
+                if fits:
+                    chosen = self.random.choice(fits)
+                    drawn[:] = [*kept, chosen]
+                    logging.info(
+                        "%s: drew %s in place of %s, which left too few checks "
+                        "to unlock the rest of the run",
+                        self.player_name,
+                        chosen.name,
+                        out.name,
+                    )
+                    return
+        while spare:
+            fits = [mission for mission in spare if self._opens([*drawn, mission], asked)]
+            chosen = self.random.choice(fits or spare)
+            spare.remove(chosen)
+            drawn.append(chosen)
+            if fits:
+                return
+        raise OptionError(
+            f"{self.player_name}: the first missions of the run hold too few checks to unlock "
+            f"the next one, and no other draw from the pool does better. "
+            f"{self._ways_to_open_the_run(asked)}"
+        )
+
+    def _opens(self, missions: list[data.Mission], asked: data.Mission | None) -> bool:
+        if (
+            asked is not None
+            and self.options.goal.current_key == "final_boss"
+            and max(missions, key=self._tier_order) is asked
+        ):
+            return False
+        return self._shortfall(missions, asked) <= 0 and not self._locked_out(missions, asked)
+
+    def _ways_to_open_the_run(self, asked: data.Mission | None) -> str:
+        """The options that would help, leaving out the ones already set that way."""
+        options = self.options
+        ways = [
+            (not options.victory_caches.value, "turn victory_caches on"),
+            (not options.milestone_checks.value, "turn milestone_checks on"),
+            (bool(options.medal_on_clear.value), "turn medal_on_clear off"),
+            (
+                options.weapon_buff_importance.current_key == "progression",
+                "set weapon_buff_importance to useful",
+            ),
+            (bool(options.class_weapon_slots.value), "turn class_weapon_slots off"),
+            (asked is not None, "name another start_mission"),
+            (bool(options.excluded_missions.value), "take missions out of excluded_missions"),
+            (bool(options.exclude_locations.value), "take checks out of exclude_locations"),
+        ]
+        return f"Try one of these: {', '.join(way for helps, way in ways if helps)}."
+
+    def _locked_out(
+        self, missions: list[data.Mission], start: data.Mission | None
+    ) -> list[data.Mission]:
+        """The missions no placement can open, counting the best case.
+
+        A mission opens once the checks already in reach can hold every unlock
+        it asks for on top of the ones spent so far. Opening one always gives
+        back at least the check its ticket took, so the order they open in does
+        not matter. In a multiworld the other games hold unlocks too, and what
+        this world offers alone says nothing.
+        """
+        if self.multiworld.players > 1:
+            return []
+        if start is None:
+            start = min(missions, key=self._tier_order)
+        ticketed = self.options.mission_ticket_importance.current_key == "progression"
+        milestones = [
+            self._milestone_tickets(milestone.name, len(missions))
+            for milestone in data.MILESTONES
+            if self.options.milestone_checks.value
+            and milestone.name not in self.options.exclude_locations.value
+        ]
+        room = self._start_inventory_count("mission_ticket") + self._free_checks(start)
+        opened = [start]
+        locked = sorted((m for m in missions if m is not start), key=self._tier_order)
+        spent = 0
+
+        def next_open() -> data.Mission | None:
+            # Tickets to missions still locked are worth holding: they open milestones.
+            for held in range(len(opened), len(missions) + 1):
+                checks = room + sum(tickets <= held for tickets in milestones)
+                for mission in locked:
+                    tickets = max(held, len(opened) + 1) - 1 if ticketed else 0
+                    owed = max(spent, self._unlocks_owed(start, mission))
+                    if tickets + owed <= checks:
+                        return mission
+                if held + spent > checks:
+                    return None
+            return None
+
+        while locked and (mission := next_open()):
+            locked.remove(mission)
+            opened.append(mission)
+            spent = max(spent, self._unlocks_owed(start, mission))
+            room += self._free_checks(mission)
+        if locked and self.options.accessibility.current_key == "minimal":
+            if self.options.goal.current_key == "missionsanity":
+                won = len(opened) >= self._missionsanity_count(len(missions))
+            else:
+                won = max(missions, key=self._tier_order) in opened
+            return [] if won else locked
+        return locked
+
+    def _unlocks_owed(self, start: data.Mission, mission: data.Mission) -> int:
+        """Classes, slots and buffs a mission asks for beyond the starting loadout.
+
+        What start_inventory adds counts in full, even where it repeats a class
+        the run already starts with: a draw is only changed when it has to be.
+        """
+        held = REQUIREMENTS[start.difficulty]
+        wanted = REQUIREMENTS[mission.difficulty]
+        classes_gate = self.options.class_unlock_importance.current_key == "progression"
+        slots_gate = self.options.weapon_slot_importance.current_key == "progression"
+        more_slots = max(0, wanted.slots - held.slots) if slots_gate else 0
+        if self.options.class_weapon_slots.value:
+            # The slots given at the start belong to the classes given at the start.
+            all_classes = self.options.class_unlock_importance.current_key == "disabled"
+            ready = min(wanted.classes, len(data.CLASS_NAMES) if all_classes else held.classes)
+            per_new_class = int(classes_gate) + (wanted.slots - 1 if slots_gate else 0)
+            owed = ready * more_slots + (wanted.classes - ready) * per_new_class
+            owed = max(0, owed - self._start_inventory_count("class", "class_weapon_slot"))
+        else:
+            owed = max(0, more_slots - self._start_inventory_count("weapon_slot"))
+            if classes_gate:
+                more_classes = wanted.classes - held.classes
+                owed += max(0, more_classes - self._start_inventory_count("class"))
+        if self.options.weapon_buff_importance.current_key == "progression":
+            buffs = BUFF_REQUIREMENTS[mission.difficulty]
+            owed += max(0, buffs - self._start_inventory_count("weapon_buff"))
+        return owed
+
+    def _free_checks(self, mission: data.Mission) -> int:
+        """Checks of a mission that can hold an unlock."""
+        closed = set(self.options.exclude_locations.value)
+        if self.options.medal_on_clear.value:
+            closed.add(f"{mission.name} Complete")
+        return sum(location.name not in closed for location in self._checks(mission))
+
+    def _start_inventory_count(self, *kinds: str) -> int:
+        return sum(
+            count
+            for name, count in self.options.start_inventory.value.items()
+            if data.ITEMS_BY_NAME[name].kind in kinds
+        )
+
+    def _missionsanity_count(self, mission_count: int) -> int:
+        share = self.options.missionsanity_percentage.value / 100
+        return max(1, math.ceil(mission_count * share))
 
     def _roll_bot_card(self, base: str) -> str:
         # Two independent draws: a Giant is not intrinsically Legendary.
@@ -685,7 +861,18 @@ class TF2MvMWorld(World):
         return unlocks - self._check_count(missions)
 
     def _milestone_rule(self, name: str) -> Callable[[CollectionState], bool] | None:
-        """How many missions a tally has to wait for.
+        wanted = self._milestone_tickets(name, len(self.missions))
+        if wanted <= 0:
+            return None
+        player = self.player
+
+        def reached(state: CollectionState) -> bool:
+            return state.has_group("Mission Tickets", player, wanted)
+
+        return reached
+
+    def _milestone_tickets(self, name: str, mission_count: int) -> int:
+        """How many missions a tally has to wait for, zero when it is open from the start.
 
         Every milestone used to sit in sphere 0, so a progression item could be
         placed behind "40 Tanks Destroyed" on the first move. Roseburst reported
@@ -701,10 +888,10 @@ class TF2MvMWorld(World):
         already asks for a shallower run, so it keeps the old behaviour.
         """
         if self.options.mission_ticket_importance.current_key != "progression":
-            return None
+            return 0
         kind = next((one.kind for one in data.MILESTONES if one.name == name), None)
         if kind is None:
-            return None
+            return 0
         ranked = sorted(
             (one for one in data.MILESTONES if one.kind == kind), key=lambda one: one.threshold
         )
@@ -714,17 +901,9 @@ class TF2MvMWorld(World):
         # but one of the tickets, and never the whole run, since the last one
         # may be the goal's own.
         if len(ranked) < 2:
-            return None
+            return 0
         share = rank / (len(ranked) - 1)
-        wanted = round(share * (len(self.missions) - 1))
-        if wanted <= 0:
-            return None
-        player = self.player
-
-        def reached(state: CollectionState) -> bool:
-            return state.has_group("Mission Tickets", player, wanted)
-
-        return reached
+        return round(share * (mission_count - 1))
 
     def _deploy_rule(self, mission: data.Mission) -> Callable[[CollectionState], bool]:
         ticket = data.TICKET_NAMES[mission.id]

@@ -12,6 +12,12 @@ in the release notes, so this file is the only place to write it.
   slots or required weapon buffs, sometimes stopped on "No more spots to place
   items" because the start mission filled up before the ticket to the next one
   was placed. That ticket now keeps a place. No option changes.
+- **A run no longer starts on a mission too short to open the next one.** With
+  few missions, medals on clears and required weapon buffs, about one seed in
+  thirty could not be generated at all. The draw now swaps one mission for
+  another, or adds one when no swap works, and the generation log names the
+  swap. If nothing in the pool fits, the error lists the options to change.
+  Seeds that already generated keep their missions.
 
 ## v1.18.16
 
