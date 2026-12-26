@@ -660,7 +660,7 @@ class TF2MvMWorld(World):
         # check from a reward rather than adding one. Rounded up, so any share
         # above zero puts at least one trap in a run too small for a whole
         # percent; zero stays zero.
-        open_slots = self._free_check_count() - len(pool)
+        open_slots = self._free_check_count(self.missions) - len(pool)
         if self.options.bot_cards.value:
             card_count = min(max(0, open_slots), len(self.bot_card_rewards))
             pool += [self.create_item(name) for name in self.bot_card_rewards[:card_count]]
@@ -681,7 +681,9 @@ class TF2MvMWorld(World):
         if self.options.weapon_buff_importance.current_key == "progression":
             buff_count = max(buff_count, max(BUFF_REQUIREMENTS.values()))
         pool += [self.create_item(name) for name in self._draw_weapon_buffs(buff_count)]
-        pool += [self.create_filler() for _ in range(self._free_check_count() - len(pool))]
+        pool += [
+            self.create_filler() for _ in range(self._free_check_count(self.missions) - len(pool))
+        ]
         self.multiworld.itempool += pool
 
     def _lock_medals(self) -> None:
@@ -692,16 +694,16 @@ class TF2MvMWorld(World):
             location = self.get_location(f"{mission.name} Complete")
             location.place_locked_item(self.create_item(data.MEDAL_NAMES[mission.id]))
 
-    def _free_check_count(self) -> int:
+    def _free_check_count(self, missions: list[data.Mission]) -> int:
         """Checks the pool may fill, which is every check less the locked ones.
 
         A locked medal holds its clear, so filling that many more items than
         there are free locations is a generation failure rather than a full
         pool.
         """
-        checks = self._check_count(self.missions)
+        checks = self._check_count(missions)
         if self.options.medal_on_clear.value:
-            checks -= len(self.missions)
+            checks -= len(missions)
         return checks
 
     def _draw_weapon_buffs(self, count: int) -> list[str]:
@@ -858,7 +860,7 @@ class TF2MvMWorld(World):
         unlocks = ticket_unlocks + class_unlocks + slot_unlocks
         if self.options.weapon_buff_importance.current_key == "progression":
             unlocks += max(BUFF_REQUIREMENTS.values())
-        return unlocks - self._check_count(missions)
+        return unlocks - self._free_check_count(missions)
 
     def _milestone_rule(self, name: str) -> Callable[[CollectionState], bool] | None:
         wanted = self._milestone_tickets(name, len(self.missions))

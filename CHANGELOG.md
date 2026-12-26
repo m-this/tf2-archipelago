@@ -18,6 +18,9 @@ in the release notes, so this file is the only place to write it.
   another, or adds one when no swap works, and the generation log names the
   swap. If nothing in the pool fits, the error lists the options to change.
   Seeds that already generated keep their missions.
+- **Medals on clears no longer leave a run one check short.** The draw counted
+  the checks the medals sit on as free for unlocks, so a run of two
+  missions could fail to generate. It now draws one more mission.
 
 ## v1.18.16
 
