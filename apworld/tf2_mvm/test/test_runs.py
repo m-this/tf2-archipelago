@@ -14,6 +14,7 @@ from typing import Any, ClassVar
 
 from BaseClasses import CollectionState, ItemClassification
 from Fill import distribute_items_restrictive
+from Options import OptionError
 
 from .. import data
 from ..rules import REQUIREMENTS
@@ -731,6 +732,86 @@ class TestCrowdedStartMission(TF2MvMTestBase):
         locked = next(m for m in self.world.missions if m is not self.world.start_mission)
         self.assertEqual(data.TICKET_NAMES[locked.id], pool[0].name)
         self.assertEqual(before, sorted(item.name for item in pool))
+
+
+class TestStartMissionTooShort(TF2MvMTestBase):
+    """Draws whose first missions held too few checks to open the next one."""
+
+    auto_construct = False
+    crowded: ClassVar[dict[str, Any]] = {
+        "weapon_buff_importance": "progression",
+        "medal_on_clear": True,
+    }
+
+    def only(self, *names: str) -> list[str]:
+        return sorted(set(data.MISSION_NAMES) - set(names))
+
+    def test_a_short_start_swaps_a_mission_and_fills(self) -> None:
+        cases: tuple[tuple[int, dict[str, Any]], ...] = (
+            (17, {**self.crowded, "mission_count": 4}),
+            (
+                17,
+                {
+                    **self.crowded,
+                    "mission_count": 4,
+                    "start_inventory": {data.PROGRESSIVE_WEAPON_SLOT: 1},
+                },
+            ),
+            (526, {**self.crowded, "mission_count": 4}),
+            (498, {"weapon_buff_importance": "progression", "mission_count": 4}),
+        )
+        for seed, options in cases:
+            with self.subTest(seed=seed):
+                self.options = options
+                with self.assertLogs(level="INFO") as logs:
+                    self.world_setup(seed)
+                self.assertTrue(any("in place of" in line for line in logs.output))
+                self.assertEqual(4, len(self.world.missions))
+                first = [mission.name for mission in self.world.missions]
+                distribute_items_restrictive(self.multiworld)
+                self.assertTrue(self.multiworld.can_beat_game())
+                self.world_setup(seed)
+                self.assertEqual(first, [mission.name for mission in self.world.missions])
+
+    def test_a_draw_that_works_is_left_alone(self) -> None:
+        self.options = {}
+        self.world_setup(1)
+        drawn = list(self.world.missions)
+        spare = [mission for mission in PLAYABLE_MISSIONS if mission not in drawn]
+        state = self.world.random.getstate()
+        self.world._open_the_run(drawn, spare, None)
+        self.assertEqual(self.world.missions, drawn)
+        self.assertEqual(state, self.world.random.getstate())
+
+    def test_a_mission_is_added_when_no_swap_keeps_the_goal(self) -> None:
+        self.options = {
+            **self.crowded,
+            "mission_count": 2,
+            "start_mission": "Greenhouse Roughhousing",
+            "excluded_missions": self.only(
+                "Greenhouse Roughhousing", "Big Apple Barricade", "Disk Deletion"
+            ),
+            "goal": "final_boss",
+        }
+        self.world_setup(0)
+        self.assertEqual("Greenhouse Roughhousing", self.world.start_mission.name)
+        self.assertEqual("Disk Deletion", self.world.goal_mission.name)
+        self.assertEqual(3, len(self.world.missions))
+        distribute_items_restrictive(self.multiworld)
+
+    def test_a_pool_with_no_way_out_names_the_options(self) -> None:
+        self.options = {
+            **self.crowded,
+            "mission_count": 3,
+            "start_mission": "Greenhouse Roughhousing",
+            "excluded_missions": self.only(
+                "Greenhouse Roughhousing", "Disk Deletion", "Data Demolition"
+            ),
+        }
+        with self.assertRaises(OptionError) as error:
+            self.world_setup(1)
+        for name in ("start_mission", "medal_on_clear", "weapon_buff_importance"):
+            self.assertIn(name, str(error.exception))
 
 
 class TestStackedWeaponBuffs(TF2MvMTestBase):
