@@ -4,7 +4,7 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
-## Unreleased
+## v1.18.17
 
 ### Fixed
 
@@ -17,10 +17,12 @@ in the release notes, so this file is the only place to write it.
   thirty could not be generated at all. The draw now swaps one mission for
   another, or adds one when no swap works, and the generation log names the
   swap. If nothing in the pool fits, the error lists the options to change.
-  Seeds that already generated keep their missions.
+  A solo seed that already generated keeps its missions.
 - **Medals on clears no longer leave a run one check short.** The draw counted
-  the checks the medals sit on as free for unlocks, so a run of two
-  missions could fail to generate. It now draws one more mission.
+  the checks the medals sit on as free for unlocks, so a run of one or two
+  missions could fail to generate. It now draws one more mission. In a
+  multiworld with medals on clears, some seeds that already generated now draw
+  an extra mission or two.
 
 ## v1.18.16
 
