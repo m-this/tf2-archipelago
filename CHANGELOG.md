@@ -8,6 +8,12 @@ in the release notes, so this file is the only place to write it.
 
 ### Added
 
+- **The launcher says how the run is won.** A line under the Missions heading
+  names the final boss mission, which also carries a Final boss tag in the
+  table, or says how many missions missionsanity asks for and how many the
+  team has played. Players asked which mission was the goal and had nowhere
+  to look: the web tracker marked it, and it cannot read a large room's slot
+  data.
 - **The campaign tracker shows the milestone checks.** With milestone checks
   on, a Milestones panel has a row for robots destroyed, giants killed and
   tanks destroyed, with a box per threshold that turns green once the room

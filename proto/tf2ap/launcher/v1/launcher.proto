@@ -43,6 +43,16 @@ message LogLine {
   string text = 3;
 }
 
+// Goal is how the run is won.
+enum Goal {
+  // A bridge too old to send the goal, or a goal the launcher has no name for.
+  GOAL_UNSPECIFIED = 0;
+  // Clear goal_mission, named by pop file.
+  GOAL_FINAL_BOSS = 1;
+  // Clear missionsanity_target missions, in any order.
+  GOAL_MISSIONSANITY = 2;
+}
+
 // SessionHealth is the bridge's /healthz, the fields the session page shows.
 message SessionHealth {
   bool connected = 1;
@@ -54,6 +64,11 @@ message SessionHealth {
   bool goal_sent = 7;
   string last_check = 8;
   string last_error = 9;
+
+  // The goal, and the mission or the count it names.
+  Goal goal = 10;
+  string goal_mission = 11;
+  int32 missionsanity_target = 12;
 }
 
 // SessionMission is one mission of the run, as the bridge lists them.

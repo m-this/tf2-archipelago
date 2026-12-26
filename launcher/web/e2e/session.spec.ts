@@ -96,6 +96,6 @@ test.describe('the Play screen', () => {
     await page.goto('/session');
     const names = page.locator('td.name');
     await page.getByRole('columnheader', { name: 'Mission' }).getByRole('button').click();
-    await expect(names.first()).toHaveText('Broken Parts');
+    await expect(names.first()).toContainText('Broken Parts');
   });
 });

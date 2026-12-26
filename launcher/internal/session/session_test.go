@@ -13,7 +13,7 @@ import (
 func TestFetchReadsTheBridge(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"api_version":3,"connected":true,"slot":"tf2","checks":4,"items":2}`))
+		_, _ = w.Write([]byte(`{"api_version":3,"connected":true,"slot":"tf2","checks":4,"items":2,"goal":"final_boss","goal_mission":"mvm_decoy"}`))
 	})
 	mux.HandleFunc("GET /missions", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`{"missions":[{"popfile":"mvm_decoy","name":"Doe's Drill","map":"mvm_decoy","waves":8,"loadout":"medieval","unlocked":true,"cleared":false,"modifiers":[{"key":"low_gravity","name":"Low Gravity","kind":"environment","description":"World gravity is halved."}]}]}`))
@@ -30,6 +30,9 @@ func TestFetchReadsTheBridge(t *testing.T) {
 	}
 	if !snapshot.Health.Connected || snapshot.Health.Checks != 4 {
 		t.Errorf("health = %+v", snapshot.Health)
+	}
+	if snapshot.Health.Goal != "final_boss" || snapshot.Health.GoalMission != "mvm_decoy" {
+		t.Errorf("goal = %q on %q", snapshot.Health.Goal, snapshot.Health.GoalMission)
 	}
 	if len(snapshot.Missions) != 1 || snapshot.Missions[0].Name != "Doe's Drill" || !snapshot.Missions[0].Unlocked {
 		t.Errorf("missions = %+v", snapshot.Missions)

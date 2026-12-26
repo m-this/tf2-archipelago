@@ -62,7 +62,12 @@ its state:
 | **unlocked** | The run holds the ticket. You can play it. |
 | **locked** | The ticket is still somewhere in the multiworld. |
 | **played** | Your team cleared it. |
-| **cleared elsewhere** | Another player's release marked it cleared. |
+| **cleared elsewhere** | Another player's collect marked it cleared. |
+
+A line under the heading says how the run is won. With the Final Boss goal
+it names the mission, and that row carries a **Final boss** tag. With
+missionsanity it says how many missions to clear and how many your team has
+played. A mission cleared elsewhere does not count toward either.
 
 While the server runs, an unlocked mission has a wave menu and a **Play**
 button. **Play** loads that mission on the running server. Anybody on the

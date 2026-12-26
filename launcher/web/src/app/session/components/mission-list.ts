@@ -6,7 +6,7 @@ import { LauncherCommands } from '@app/server/launcher-commands';
 import { LauncherStore } from '@app/server/launcher-store';
 import { EmptyState } from '@app/ui/empty-state';
 import { MissionRow, MissionTone, MissionsTable } from '@app/ui/missions-table';
-import { SessionMission } from '@gen/tf2ap/launcher/v1/launcher_pb';
+import { Goal, SessionMission } from '@gen/tf2ap/launcher/v1/launcher_pb';
 
 // What a state means, and the order the table sorts them in: what you can play
 // now first, what you have done last.
@@ -37,6 +37,7 @@ export class MissionList {
   readonly rows = computed<MissionRow[]>(() => {
     const playing = this.store.mission();
     const running = this.running();
+    const boss = this.finalBoss();
     return this.store
       .missions()
       .map((mission) => ({ mission, ...describe(mission) }))
@@ -52,6 +53,7 @@ export class MissionList {
         source: mission.source,
         waves: mission.waves,
         loadout: mission.loadout,
+        goal: mission.popFile === boss ? 'Final boss' : '',
         modifiers: mission.modifiers,
         status: state,
         tone,
@@ -72,6 +74,37 @@ export class MissionList {
         // On the wave they got to, which is the one they came back for.
         waveStart: Math.min(mission.waveReached + 1, Math.max(mission.waves, 1)),
       }));
+  });
+
+  /** The final boss's pop file, or empty when the run is won some other way. */
+  private readonly finalBoss = computed(() => {
+    const health = this.store.health();
+    return health?.goal === Goal.FINAL_BOSS ? health.goalMission : '';
+  });
+
+  /**
+   * A missionsanity run counts the missions this server played, as the
+   * bridge's own goal check does, so a clear another world collected counts
+   * here as little as it counts there.
+   */
+  readonly goalLine = computed(() => {
+    const health = this.store.health();
+    if (health === undefined || health.goal === Goal.UNSPECIFIED) {
+      return '';
+    }
+    if (health.goalSent) {
+      return 'Goal reached, and the multiworld has been told.';
+    }
+    const missions = this.store.missions();
+    if (health.goal === Goal.FINAL_BOSS) {
+      const boss = missions.find((mission) => mission.popFile === health.goalMission);
+      return `Goal: clear ${boss?.name ?? health.goalMission}, the final boss.`;
+    }
+    if (health.goal === Goal.MISSIONSANITY) {
+      const played = missions.filter((mission) => mission.played).length;
+      return `Goal: clear ${health.missionsanityTarget} missions in any order. ${played} so far.`;
+    }
+    return '';
   });
 
   /** What the multiworld has to do with this list, in one line. */

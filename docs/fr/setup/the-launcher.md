@@ -63,7 +63,12 @@ vagues et son état :
 | **unlocked** | La partie a le ticket. Vous pouvez la jouer. |
 | **locked** | Le ticket est encore quelque part dans le multiworld. |
 | **played** | Votre équipe l'a réussie. |
-| **cleared elsewhere** | La libération d'un autre joueur l'a marquée réussie. |
+| **cleared elsewhere** | Le collect d'un autre joueur l'a marquée réussie. |
+
+Une ligne sous le titre dit comment la partie se gagne. Avec l'objectif Final
+Boss, elle nomme la mission, et sa ligne porte l'étiquette **Final boss**.
+Avec missionsanity, elle dit combien de missions réussir et combien votre
+équipe en a joué. Une mission cleared elsewhere ne compte pour aucun des deux.
 
 Pendant que le serveur tourne, une mission débloquée a un menu de vague et un
 bouton **Play**. **Play** charge cette mission sur le serveur en cours. Toute

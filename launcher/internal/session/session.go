@@ -36,6 +36,12 @@ type Health struct {
 	GoalSent  bool   `json:"goal_sent"`
 	LastCheck string `json:"last_check"`
 	LastError string `json:"last_error"`
+
+	// Goal is how the run is won, final_boss or missionsanity, and the
+	// mission or the count it names. Empty for a bridge older than the field.
+	Goal                string `json:"goal"`
+	GoalMission         string `json:"goal_mission"`
+	MissionsanityTarget int    `json:"missionsanity_target"`
 }
 
 // Mission is one mission of the run, as /missions lists them.

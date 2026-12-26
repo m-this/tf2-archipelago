@@ -2,6 +2,9 @@
   <h2>Missions</h2>
   <div class="line">{{ multiworldLine() }}</div>
 </header>
+@if (goalLine(); as goal) {
+  <div class="line goal-line">{{ goal }}</div>
+}
 
 @if (rows().length === 0) {
   <app-empty-state>
