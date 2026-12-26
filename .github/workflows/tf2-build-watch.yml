@@ -265,14 +265,21 @@ jobs:
             echo "done=no" >> "$GITHUB_OUTPUT"
           fi
 
-      # The newest of the last five releases that says it is for this build.
+      # The newest of the last five Windows releases that says it is for this build.
+      # The repository publishes linux-* releases too, which carry no build.json.
       # Not yet published is a normal state, not a failure: the next run looks again.
       - name: find the Windows SigMod release for this build
         id: release
         if: steps.existing.outputs.done == 'no'
         run: |
           set -euo pipefail
-          for tag in $(gh api "repos/$SIGMOD_REPO/releases?per_page=5" --jq '.[].tag_name'); do
+          tags=$(gh api "repos/$SIGMOD_REPO/releases?per_page=30" \
+            --jq 'map(select(any(.assets[]; .name == "package-windows.build.json"))) | .[:5] | .[].tag_name')
+          if [ -z "$tags" ]; then
+            echo "::error::none of the last 30 releases of $SIGMOD_REPO carries package-windows.build.json"
+            exit 1
+          fi
+          for tag in $tags; do
             build=$(gh release download "$tag" -R "$SIGMOD_REPO" -p package-windows.build.json -O - | jq -r .build)
             if [ "$build" = "$CURRENT" ]; then
               sha256=$(gh release download "$tag" -R "$SIGMOD_REPO" -p package-windows.zip.sha256 -O - | cut -d' ' -f1)
