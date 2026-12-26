@@ -1,8 +1,8 @@
 diff --git a/AMBuildScript b/AMBuildScript
-index 1953def..850cbee 100644
+index 5492531..76af749 100644
 --- a/AMBuildScript
 +++ b/AMBuildScript
-@@ -699,33 +699,9 @@ if getattr(builder.options, 'scripting_only', False):
+@@ -703,32 +703,9 @@ if getattr(builder.options, 'scripting_only', False):
    ]
  else:
    BuildScripts = [
@@ -17,7 +17,6 @@ index 1953def..850cbee 100644
 -    'extensions/geoip/AMBuilder',
 -    'extensions/mysql/AMBuilder',
 -    'extensions/pgsql/AMBuilder',
--    'extensions/regex/AMBuilder',
 -    'extensions/sdkhooks/AMBuilder',
 -    'extensions/sdktools/AMBuilder',
 -    'extensions/sqlite/AMBuilder',

@@ -14,14 +14,64 @@ in the release notes, so this file is the only place to write it.
   team has played. Players asked which mission was the goal and had nowhere
   to look: the web tracker marked it, and it cannot read a large room's slot
   data.
+- **The campaign tracker shows the milestone checks.** With milestone checks
+  on, a Milestones panel has a row for robots destroyed, giants killed and
+  tanks destroyed, with a box per threshold that turns green once the room
+  holds it. Those checks counted toward the checks cleared, but nothing on the
+  page showed them.
 
 ### Fixed
 
+- **Servers work on TF2 build 11365273.** Windows and Linux servers load
+  SigMod again on the new game update, so the community missions that need
+  it start at their first wave.
+
+## v1.18.15
+
+### Changed
+
+- The Docker server stack runs Tailscale 1.106.6 and Caddy 2.11.9, and its
+  admin and bridge images are built on Debian 13. The launcher's browser
+  interface is built with Angular 22.3.4.
+- Servers run SourceMod 1.13.0-git7515.
+
+### Fixed
+
+- **The campaign tracker says what to paste when it is given a game
+  address.** The address games connect to, such as `archipelago.gg:38281`,
+  answered "That does not look like an Archipelago ID". The tracker now says
+  that address names no room and asks for the room page link, and a room link
+  pasted without `https://` loads.
+- **The campaign tracker shows a mission another world collected as Cleared
+  elsewhere.** A finished world's collect sends every check it still holds, so
+  the room can hold the clear of a mission the team never played. The tracker
+  called that mission Complete and counted it toward the goal. A clear now
+  counts only when the final wave's check is in too, the same distinction the
+  launcher's mission list already makes.
+- **A restored run starts at the wave the team had reached.** After a server
+  start the plugin jumped back to the saved wave while nobody was on the
+  server yet, which the game ignores, so the team came back at wave 1. It now
+  waits for the first player on RED, then five seconds more, and jumps then.
+- **A server with nobody on it stays awake.** `server.cfg` tried to turn
+  hibernation off with a setting TF2 does not have: the console answered
+  `Unknown command "sv_hibernate_when_empty"`, and an empty server went to
+  sleep anyway, with the plugin's timers stopped until somebody joined. It
+  now uses TF2's own setting, `tf_allow_server_hibernation`. A wave that is
+  still running when the last player leaves carries on without them.
+- **A game server stopped from its console no longer reads as a crash.** When
+  Windows ends the server because its console got Ctrl+C or closed (exit
+  status `0xc000013a`), the launcher said CRASHED and blamed an unhandled
+  exception. It now says the server was stopped, and the debug bundle no
+  longer looks for a crash dump that was never written.
 - **Windows servers load the Archipelago plugin again on TF2 build 11345174.**
   The update moved a table that TF2Attributes and TF2 Econ Data look up, so on
   Windows both failed to start, and the Archipelago plugin and the defender
   bots failed with them: every setting the launcher sent was an unknown
   command.
+- **Community missions with custom robot weapons work on TF2 build 11345174.**
+  The update made SigMod skip text attributes, a custom weapon model among
+  them, so on Windows a robot dropping a weapon like trespasser's Heavy Machine
+  Gun closed the server. SigMod reads them again on Windows and Linux.
 
 ## v1.18.14
 

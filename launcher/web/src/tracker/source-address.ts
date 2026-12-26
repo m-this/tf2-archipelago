@@ -18,9 +18,22 @@ export interface ResolvedSource extends Omit<ParsedSource, 'kind'> {
   readonly room?: RoomStatus;
 }
 
+/* The launcher shows the address games connect to, so people paste it.
+ * It names a server, which has no tracker of its own.
+ */
+const serverAddress = /^((wss?|https?):\/\/)?[\w.-]+:\d+\/?$/i;
+const serverAddressMessage =
+  'That is the address games connect to. Paste the room page link from archipelago.gg, ' +
+  'which starts https://archipelago.gg/room/. A server run from the Archipelago Launcher ' +
+  'has no room page for this tracker to read.';
+
+const bareLink = /^[\w.-]+(:\d+)?\/(room|tracker)\//i;
+
 export function parseSource(input: string): ParsedSource {
-  const raw = input.trim();
-  if (raw.length === 0) throw new Error('Paste a room or tracker link first.');
+  const pasted = input.trim();
+  if (pasted.length === 0) throw new Error('Paste a room or tracker link first.');
+  if (serverAddress.test(pasted)) throw new Error(serverAddressMessage);
+  const raw = bareLink.test(pasted) ? `https://${pasted}` : pasted;
   if (!/^https?:\/\//i.test(raw)) {
     return { host: defaultHost, kind: 'unknown', id: compactId(raw) };
   }

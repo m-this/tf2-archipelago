@@ -22,8 +22,10 @@ import { Panel } from '@app/ui/panel';
 import { grapplingHookIcon, mercenaryIcons } from '@app/ui/tf2-art';
 import { BotTradingCard } from '@cards/bot-card';
 import { BotCard, BotForm, botCards, rolledCard } from '@cards/catalog';
+import { stateLabels } from './clear-state';
 import { buffsFor, buildView } from './model';
 import { firstWeapon } from './first-weapon';
+import { milestonesFor } from './milestones';
 import { hideBrokenImage, initialLocation, objectiveLabel, rememberSource } from './presentation';
 import { TrackerSourceClient } from './tracker-source';
 import { ClassView, TrackerSource } from './types';
@@ -94,6 +96,17 @@ export class Tracker implements OnDestroy {
   readonly buffLevels = computed(() =>
     this.classBuffs().reduce((sum, weapon) => sum + weapon.total, 0),
   );
+  readonly milestones = computed(() => {
+    const view = this.view();
+    const source = this.source();
+    return view === undefined || source === undefined
+      ? []
+      : milestonesFor(source, view.player, view.checked);
+  });
+  readonly milestoneCount = computed(() => {
+    const steps = this.milestones().flatMap((track) => track.steps);
+    return { done: steps.filter((step) => step.checked).length, total: steps.length };
+  });
 
   readonly mercenaryIcons = mercenaryIcons;
   readonly grapplingHookIcon = grapplingHookIcon;
@@ -101,6 +114,7 @@ export class Tracker implements OnDestroy {
   readonly firstWeapon = firstWeapon;
   readonly powerSegments = Array.from({ length: 10 }, (_, index) => index + 1);
   readonly objectiveLabel = objectiveLabel;
+  readonly stateLabels = stateLabels;
   readonly hideBrokenImage = hideBrokenImage;
   constructor() {
     afterNextRender(() => this.openInitialURL());

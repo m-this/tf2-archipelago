@@ -41,7 +41,7 @@ export default defineConfig({
     {
       // The public tracker is a separate Angular entry, not a launcher route.
       command:
-        'mkdir -p src/tracker/data && cp ../../apworld/tf2_mvm/data/missions.json ../../apworld/tf2_mvm/data/weapon_classes.json ../../apworld/tf2_mvm/data/class_loadouts.json src/tracker/data/ && npm run build:tracker && node e2e/tracker-server.cjs',
+        'mkdir -p src/tracker/data && cp ../../apworld/tf2_mvm/data/missions.json ../../apworld/tf2_mvm/data/weapon_classes.json ../../apworld/tf2_mvm/data/class_loadouts.json ../../apworld/tf2_mvm/data/meta.json src/tracker/data/ && npm run build:tracker && node e2e/tracker-server.cjs',
       url: 'http://127.0.0.1:8472/',
       reuseExistingServer: !process.env['CI'],
       timeout: 240_000,

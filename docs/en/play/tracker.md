@@ -14,7 +14,9 @@ Open it at
 ## Load a run
 
 1. Copy the room link from `archipelago.gg`, the one you gave the launcher.
-   The room's tracker link or its compact id work too.
+   The room's tracker link or its compact id work too. The address games
+   connect to, such as `archipelago.gg:38281`, names no room, and a server
+   run from the Archipelago Launcher has no room page for the tracker to read.
 2. Paste it into the box and press **Load tracker**.
 3. If the multiworld has more than one Team Fortress 2 server, pick yours.
 
@@ -32,12 +34,18 @@ room. The page refreshes a live run once a minute. **Refresh** does it now.
   With the Final Boss goal, it names the mission.
 - **Mission board**: one card per mission of the run, with its tier and its
   modifiers. Each card has one box per check: each wave, the tank, the giant,
-  and the clear. A green box is a check the team made. A card is **Complete**,
-  **Available**, or **Ticket needed**.
+  and the clear. A green box is a check the room holds. A card is
+  **Complete**, **Cleared elsewhere**, **Available**, or **Ticket needed**.
+  **Cleared elsewhere** means the room holds the clear without the final
+  wave, which is what a collect from another world leaves. It does not count
+  toward the goal.
 - **The roster**: the nine classes. A lit portrait is an unlocked class, a
   dim one is still locked.
 - **Loadout and equipment**: the server-wide items, such as the Grappling
   Hook.
+- **Milestones**: with milestone checks on, one row per count (robots
+  destroyed, giants killed, tanks destroyed) and one box per threshold. A
+  green box is a milestone the room holds.
 - **Everything received**: every item the run holds, with a count for the
   ones that stack. It includes the starting inventory.
 

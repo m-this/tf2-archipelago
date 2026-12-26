@@ -70,3 +70,38 @@ func TestWindowsExceptionStatusesAreNamed(t *testing.T) {
 		t.Error("a plain exit code matched the exception mask")
 	}
 }
+
+/*
+A server whose console went away was stopped, not crashed.
+
+A Windows launcher printed "game server CRASHED: exit status 0xc000013a (an
+unhandled exception, so this is a crash and not a stop)". 0xc000013a carries
+the exception bits, but it is the status Windows gives a console program that
+Ctrl+C, Ctrl+Break or its console closing ended, and srcds had not faulted.
+*/
+func TestAConsoleStopIsNotACrash(t *testing.T) {
+	note, crash := exitStatusNote(0xC000013A)
+	if crash {
+		t.Errorf("STATUS_CONTROL_C_EXIT was read as a crash: %q", note)
+	}
+	if !strings.Contains(note, "Ctrl+C") || !strings.Contains(note, "not a crash") {
+		t.Errorf("the note does not say what ended the server: %q", note)
+	}
+
+	// The exceptions around it are still crashes, named or not.
+	for code, want := range map[uint32]string{
+		0xC0000005: "access violation, so this is a crash and not a stop",
+		0xC0000017: "an unhandled exception, so this is a crash and not a stop",
+		0xFFFFFFFF: "an unhandled exception, so this is a crash and not a stop",
+	} {
+		if got, crash := exitStatusNote(code); !crash || got != want {
+			t.Errorf("status %#x reads %q (crash %v), want %q", code, got, crash, want)
+		}
+	}
+	// And a plain exit code is neither.
+	for _, code := range []uint32{0, 1, 3} {
+		if got, crash := exitStatusNote(code); crash || got != "" {
+			t.Errorf("exit %d reads %q (crash %v), want nothing", code, got, crash)
+		}
+	}
+}

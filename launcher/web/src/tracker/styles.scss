@@ -333,6 +333,10 @@ main {
   opacity: 0.72;
 }
 
+.mission.cleared-elsewhere .mission-state strong {
+  color: var(--state-info);
+}
+
 .mission.final-boss {
   border-top-color: var(--accent-bright);
   border-right-color: var(--accent-bright);
@@ -510,6 +514,24 @@ main {
   color: var(--surface-page);
   background: var(--state-good);
   border-color: var(--state-good);
+}
+
+.milestone-list,
+.milestone-track {
+  display: grid;
+  gap: var(--gap-sm);
+}
+
+.milestone-track small {
+  color: var(--text-mute);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.milestone-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .mission-state {

@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 )
 
-// candidateDirs lists where the Archipelago installer puts the app, most likely
+// SystemDirs lists where the Archipelago installer puts the app, most likely
 // first. The default is per-user under Programs; an "install for everyone"
 // lands in Program Files.
-func candidateDirs() []string {
+func SystemDirs() []string {
 	var dirs []string
 	if local := os.Getenv("LOCALAPPDATA"); local != "" { //nolint:forbidigo // a path Windows owns, not configuration
 		dirs = append(dirs, filepath.Join(local, "Programs", "Archipelago"))
