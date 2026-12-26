@@ -13,6 +13,7 @@ import pathlib
 from typing import Any, ClassVar
 
 from BaseClasses import CollectionState, ItemClassification
+from Fill import distribute_items_restrictive
 
 from .. import data
 from ..rules import REQUIREMENTS
@@ -701,6 +702,35 @@ class TestProgressionWeaponBuffs(TF2MvMTestBase):
     def test_non_start_mission_needs_buffs(self) -> None:
         mission = next(m for m in self.world.missions if m is not self.world.start_mission)
         self.assertFalse(self.can_reach_region(mission.name))
+
+
+class TestCrowdedStartMission(TF2MvMTestBase):
+    """Seeds whose fill crowded the next ticket out of the start mission."""
+
+    auto_construct = False
+
+    def test_seeds_that_ran_out_of_early_checks_fill(self) -> None:
+        cases: tuple[tuple[int, dict[str, Any]], ...] = (
+            (49992724055207941644, TestProgressionWeaponBuffs.options),
+            (64, {"weapon_buff_importance": "progression", "mission_count": 4}),
+            (74, {"class_weapon_slots": "progressive"}),
+        )
+        for seed, options in cases:
+            with self.subTest(seed=seed):
+                self.options = options
+                self.world_setup(seed)
+                distribute_items_restrictive(self.multiworld)
+                self.assertTrue(self.multiworld.can_beat_game())
+
+    def test_the_easiest_locked_ticket_is_placed_last(self) -> None:
+        self.options = {}
+        self.world_setup()
+        pool = [item for item in self.multiworld.itempool if item.advancement]
+        before = sorted(item.name for item in pool)
+        self.world.fill_hook(pool)
+        locked = next(m for m in self.world.missions if m is not self.world.start_mission)
+        self.assertEqual(data.TICKET_NAMES[locked.id], pool[0].name)
+        self.assertEqual(before, sorted(item.name for item in pool))
 
 
 class TestStackedWeaponBuffs(TF2MvMTestBase):

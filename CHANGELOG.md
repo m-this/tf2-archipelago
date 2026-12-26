@@ -4,6 +4,15 @@ What each release changes, for somebody who plays the game. The workflow in
 `.github/workflows/release.yml` reads the section matching the tag and puts it
 in the release notes, so this file is the only place to write it.
 
+## Unreleased
+
+### Fixed
+
+- **Fewer seeds fail to generate.** A short run, or one with per-class weapon
+  slots or required weapon buffs, sometimes stopped on "No more spots to place
+  items" because the start mission filled up before the ticket to the next one
+  was placed. That ticket now keeps a place. No option changes.
+
 ## v1.18.16
 
 ### Added

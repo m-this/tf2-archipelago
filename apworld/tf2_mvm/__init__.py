@@ -545,6 +545,23 @@ class TF2MvMWorld(World):
                 stackable_drawn.append(name)
         return drawn
 
+    def fill_hook(self, progitempool: list[Item], *_other_pools: object) -> None:
+        """Have the ticket to the easiest locked mission placed last.
+
+        The fill takes items from the end of the list, and the start mission
+        has only a handful of checks. When the ticket that opens the next
+        mission comes up after those checks went to later unlocks, no swap gets
+        it back in and generation dies with a FillError. Held to the end, the
+        fill assumes it for every other unlock, so they can go past the start
+        mission instead of crowding it.
+        """
+        for mission in self.missions:
+            name = data.TICKET_NAMES[mission.id]
+            for index, item in enumerate(progitempool):
+                if item.player == self.player and item.name == name:
+                    progitempool.insert(0, progitempool.pop(index))
+                    return
+
     def set_rules(self) -> None:
         if self.options.goal.current_key == "missionsanity":
             self.multiworld.completion_condition[self.player] = self._missionsanity_rule()
