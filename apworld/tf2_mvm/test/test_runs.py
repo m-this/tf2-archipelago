@@ -734,6 +734,17 @@ class TestCrowdedStartMission(TF2MvMTestBase):
         self.assertEqual(before, sorted(item.name for item in pool))
 
 
+class TestLockedMedalsTakeNoUnlock(TF2MvMTestBase):
+    auto_construct = False
+
+    def test_a_run_one_place_short_draws_another_mission(self) -> None:
+        self.options = {"mission_count": 2, "medal_on_clear": True}
+        self.world_setup(195)
+        self.assertGreater(len(self.world.missions), 2)
+        distribute_items_restrictive(self.multiworld)
+        self.assertTrue(self.multiworld.can_beat_game())
+
+
 class TestStartMissionTooShort(TF2MvMTestBase):
     """Draws whose first missions held too few checks to open the next one."""
 
