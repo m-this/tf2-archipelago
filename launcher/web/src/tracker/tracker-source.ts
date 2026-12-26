@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, defer, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 
+import { MilestoneList, fetchMilestones } from './milestones';
 import { sampleSource } from './sample';
 import { ResolvedSource, RoomStatus, compactId, defaultHost, parseSource } from './source-address';
 import {
@@ -130,6 +131,7 @@ export class TrackerSourceClient {
     missions: readonly Mission[];
     weapons: readonly Weapon[];
     classLoadouts: ReadonlyMap<string, readonly string[]>;
+    milestones: MilestoneList;
   }> {
     const at = (base: string) =>
       forkJoin({
@@ -147,6 +149,7 @@ export class TrackerSourceClient {
                 new Map((catalog.classes ?? []).map((entry) => [entry.name, entry.slots])),
             ),
           ),
+        milestones: fetchMilestones(this.http, base),
       });
     return at('./data').pipe(
       catchError(() =>
@@ -165,6 +168,7 @@ export class TrackerSourceClient {
         missions: readonly Mission[];
         weapons: readonly Weapon[];
         classLoadouts: ReadonlyMap<string, readonly string[]>;
+        milestones: MilestoneList;
       };
     },
     envelope: DataPackage,
@@ -190,6 +194,7 @@ export class TrackerSourceClient {
       catalog: loaded.catalog.missions,
       buffWeapons: new Map(loaded.catalog.weapons.map((weapon) => [weapon.name, weapon])),
       classLoadouts: loaded.catalog.classLoadouts,
+      milestones: loaded.catalog.milestones,
       itemNames: new Map(
         Object.entries(gamePackage.item_name_to_id ?? {}).map(([name, id]) => [Number(id), name]),
       ),

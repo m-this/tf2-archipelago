@@ -6,6 +6,14 @@ in the release notes, so this file is the only place to write it.
 
 ## Unreleased
 
+### Added
+
+- **The campaign tracker shows the milestone checks.** With milestone checks
+  on, a Milestones panel has a row for robots destroyed, giants killed and
+  tanks destroyed, with a box per threshold that turns green once the room
+  holds it. Those checks counted toward the checks cleared, but nothing on the
+  page showed them.
+
 ### Fixed
 
 - **Servers work on TF2 build 11365273.** Windows and Linux servers load
